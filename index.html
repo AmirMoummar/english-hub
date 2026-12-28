@@ -18,6 +18,7 @@
       --muted: #8b949e;
       --border: #2a3038;
       --danger: #d9534f;
+      --warn: #d4a72c;
       --nav-h: 64px;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -30,7 +31,6 @@
     }
     .container { max-width: 720px; margin: 0 auto; }
 
-    /* الهيدر العلوي المدمج */
     header {
       background: var(--card);
       border: 1px solid var(--border);
@@ -56,7 +56,6 @@
     }
     .sync-status { font-size: 0.7rem; color: #7cd4be; }
 
-    /* شريط المؤقت المدمج */
     .timer-bar {
       background: var(--card);
       border: 1px solid var(--border);
@@ -70,7 +69,6 @@
     }
     .timer-display { font-size: 1.25rem; font-weight: bold; font-family: monospace; color: #7cd4be; }
 
-    /* البطاقات */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -114,7 +112,6 @@
     button.active, button.primary, .btn-link.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
     button.danger { background: transparent; border-color: var(--danger); color: #ff8b88; }
 
-    /* المحتوى */
     .tab-content { display: none; animation: fadeIn 0.2s ease; }
     .tab-content.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -129,7 +126,6 @@
     }
     .section-head h3 { margin: 0; font-size: 1rem; }
 
-    /* شبكة المصادر - عمودين مدمجين على الجوال */
     .source-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -173,15 +169,26 @@
       padding: 10px;
       border-radius: 6px;
       margin-top: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       display: none;
+    }
+    .feedback-box.warn { border-right-color: var(--warn); }
+    .en-text {
+      direction: ltr;
+      text-align: left;
+      color: #fff;
+      background: #0d1117;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      font-size: 0.9rem;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
     th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
     th { color: var(--muted); }
 
-    /* شريط التنقل السفلي الثابت (مثل التطبيقات الحقيقية) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -218,7 +225,6 @@
 </head>
 <body>
 <div class="container">
-  <!-- الهيدر المدمج -->
   <header>
     <div>
       <h1>◆ منصتي لإتقان الإنجليزية</h1>
@@ -230,7 +236,6 @@
     </div>
   </header>
 
-  <!-- المؤقت المدمج -->
   <div class="timer-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <span style="font-size:0.85rem; font-weight:600;">⏱️ المؤقت:</span>
@@ -319,20 +324,28 @@
         <h3>🎙️ المحادثة: <span id="speakTargetMins">6</span> د</h3>
         <button class="primary" onclick="markTaskDone('speak')">✅ أنهيت المحادثة</button>
       </div>
+
       <div class="feedback-box" style="display:block; margin-top:8px;">
         <strong style="font-size:0.8rem;">سؤال الشريك لك:</strong>
-        <div id="partnerQuestion" style="direction:ltr; text-align:left; font-size:0.95rem; margin-top:4px; color:#fff;">
+        <div id="partnerQuestion" class="en-text">
           What did you listen to or read today? Tell me 2 simple sentences about it.
         </div>
         <div class="btn-group" style="margin-top:8px;">
-          <button onclick="speakText(document.getElementById('partnerQuestion').innerText)">🔊 استمع</button>
+          <button onclick="speakText(document.getElementById('partnerQuestion').innerText)">🔊 استمع للسؤال</button>
           <button onclick="nextPrompt()">🔄 سؤال جديد</button>
+          <button onclick="toggleSampleSpeak()">💡 إجابة نموذجية</button>
         </div>
+        <div id="sampleSpeakBox" class="feedback-box warn" style="margin-top:8px;"></div>
       </div>
+
       <div class="btn-group">
         <button class="primary" style="width:100%;" onclick="startListening()" id="listenBtn">🎤 اضغط وتكلم بالإنجليزية</button>
       </div>
-      <textarea id="speechTranscript" placeholder="سيظهر كلامك هنا بالإنجليزية..."></textarea>
+      <textarea id="speechTranscript" placeholder="سيظهر كلامك هنا بالإنجليزية (أو اكتب ما ستقوله للفحص)..."></textarea>
+      <div class="btn-group">
+        <button onclick="analyzeSpeech()">✅ فحص وتحسين كلامي</button>
+        <button onclick="copySpeechForAI()">📋 نسخ للتصحيح العميق</button>
+      </div>
       <div id="partnerReply" class="feedback-box"></div>
     </div>
   </div>
@@ -344,13 +357,21 @@
         <h3>✍️ الكتابة: <span id="writeTargetMins">6</span> د</h3>
         <button class="primary" onclick="markTaskDone('write')">✅ أنهيت الكتابة</button>
       </div>
-      <p style="color:var(--muted); font-size:0.78rem; margin:4px 0;">
-        اكتب 3 إلى 6 جمل عن يومك أو النص الذي قرأته اليوم، ثم افحصها أو انسخها للتصحيح.
-      </p>
+
+      <div class="feedback-box" style="display:block; margin-top:6px;">
+        <strong style="font-size:0.8rem;">موضوع اليوم المقترح:</strong>
+        <div id="writingPromptText" class="en-text">Write 3 to 5 sentences about your morning routine.</div>
+        <div class="btn-group" style="margin-top:6px;">
+          <button onclick="nextWritingPrompt()">🔄 موضوع آخر</button>
+          <button onclick="toggleSampleWriting()">💡 عرض كتابة نموذجية</button>
+        </div>
+        <div id="sampleWritingBox" class="feedback-box warn" style="margin-top:8px;"></div>
+      </div>
+
       <textarea id="writingArea" placeholder="Write your paragraph in English here..."></textarea>
       <div class="btn-group">
-        <button class="primary" onclick="checkWriting()">✅ فحص مبدئي</button>
-        <button onclick="copyForAI()">📋 نسخ للتصحيح</button>
+        <button class="primary" onclick="checkWriting()">✅ فحص وتصحيح الأخطاء</button>
+        <button onclick="copyForAI()">📋 نسخ للتصحيح العميق</button>
       </div>
       <div id="writingFeedback" class="feedback-box"></div>
     </div>
@@ -396,7 +417,6 @@
   </div>
 </div>
 
-<!-- شريط التنقل السفلي الثابت -->
 <nav class="bottom-nav">
   <button class="active" onclick="switchTab('listening', this)">
     <span class="icon">🎧</span><span>الاستماع</span>
@@ -416,7 +436,6 @@
 </nav>
 
 <script>
-  // ====== إعدادات Firebase الخاصة بك ======
   const firebaseConfig = {
     apiKey: "AIzaSyCV7pnXga_bcE3v7_Cm2uk-fsApIHsb_vc",
     authDomain: "english-hub-1.firebaseapp.com",
@@ -438,12 +457,44 @@
     { name: "B2", next: "C1", min: 450, max: 700, phase: "المرحلة 2" }
   ];
 
-  const PROMPTS = [
-    "What did you listen to or read today? Tell me 2 simple sentences about it.",
-    "Tell me about your morning routine today.",
-    "What is one new English word you learned this week?",
-    "Describe the place where you are studying right now."
+  // أسئلة المحادثة مع إجابات نموذجية جاهزة للتعلم
+  const SPEAK_PROMPTS = [
+    {
+      q: "What did you listen to or read today? Tell me 2 simple sentences about it.",
+      sample: "Today, I listened to a short English podcast about healthy food. It was easy and I learned three new words."
+    },
+    {
+      q: "Tell me about your morning routine today.",
+      sample: "I usually wake up early and drink a cup of coffee. After that, I study English for thirty minutes."
+    },
+    {
+      q: "What is one new English word you learned this week?",
+      sample: "This week, I learned the word 'improve'. It means to become better at something."
+    },
+    {
+      q: "Describe the place where you are studying right now.",
+      sample: "I am studying in a quiet room. There is a desk, a laptop, and a notebook in front of me."
+    }
   ];
+
+  // مواضيع الكتابة مع نماذج جاهزة للمقارنة
+  const WRITE_PROMPTS = [
+    {
+      q: "Write 3 to 5 sentences about your morning routine.",
+      sample: "I wake up at 6 AM every day. First, I pray and eat a simple breakfast. Then, I drink tea and practice English for 30 minutes before starting my work."
+    },
+    {
+      q: "Write about a meal you know how to cook.",
+      sample: "I like to cook simple pasta. First, I boil water in a pot. Then, I add the pasta and tomato sauce. It is delicious and easy to make."
+    },
+    {
+      q: "Write about a teacher or person who inspired you.",
+      sample: "My favorite teacher was my math teacher in school. He was very patient and always explained things clearly. He helped me love learning."
+    }
+  ];
+
+  let currentSpeakIdx = 0;
+  let currentWriteIdx = 0;
 
   let state = JSON.parse(localStorage.getItem("englishHubFinal")) || {
     totalMinutes: 0,
@@ -569,10 +620,70 @@
     document.getElementById("timerBtn").innerText = "▶ بدء";
   }
 
+  /* ====== محرك الفحص والتصحيح الذكي (للكتابة والمحادثة) ====== */
+  function autoCorrectText(raw) {
+    let corrected = raw.trim();
+    const notes = [];
+
+    if (!corrected) return { corrected: "", notes: ["اكتب أو انطق جملة واحدة على الأقل أولاً."], words: 0 };
+
+    const rules = [
+      { re: /\bi\b/g, rep: "I", msg: "الضمير (I) يُكتب دائماً بحرف كبير." },
+      { re: /\bim\b|\bi'm\b/gi, rep: "I'm", msg: "تصحيح اختصار (I'm)." },
+      { re: /\bdont\b/gi, rep: "don't", msg: "أضفنا الفاصلة العليا في (don't)." },
+      { re: /\bcant\b/gi, rep: "can't", msg: "أضفنا الفاصلة العليا في (can't)." },
+      { re: /\bwont\b/gi, rep: "won't", msg: "أضفنا الفاصلة العليا في (won't)." },
+      { re: /\bdidnt\b/gi, rep: "didn't", msg: "أضفنا الفاصلة العليا في (didn't)." },
+      { re: /\bi is\b/gi, rep: "I am", msg: "مع الضمير (I) نستخدم (am) وليس (is)." },
+      { re: /\bi are\b/gi, rep: "I am", msg: "مع الضمير (I) نستخدم (am) وليس (are)." },
+      { re: /\bhe go\b/gi, rep: "he goes", msg: "مع (he/she/it) في المضارع نضيف (s/es) للفعل." },
+      { re: /\bshe go\b/gi, rep: "she goes", msg: "مع (he/she/it) في المضارع نضيف (s/es) للفعل." },
+      { re: /\bi go yesterday\b/gi, rep: "I went yesterday", msg: "مع (yesterday) نستخدم الماضي (went)." }
+    ];
+
+    rules.forEach(r => {
+      if (r.re.test(corrected)) {
+        corrected = corrected.replace(r.re, r.rep);
+        notes.push("• " + r.msg);
+      }
+    });
+
+    // بداية الجمل بحرف كبير
+    if (corrected[0] !== corrected[0].toUpperCase()) {
+      corrected = corrected.charAt(0).toUpperCase() + corrected.slice(1);
+      notes.push("• بداية الفقرة يجب أن تكون بحرف كبير.");
+    }
+    corrected = corrected.replace(/([.!?]\s+)([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+
+    // علامة الترقيم النهائية
+    if (!/[.!?]$/.test(corrected)) {
+      corrected += ".";
+      notes.push("• أضفنا نقطة (.) في نهاية الجملة.");
+    }
+
+    const words = corrected.split(/\s+/).length;
+    return { corrected, notes, words };
+  }
+
+  /* ====== المحادثة ====== */
   function nextPrompt() {
-    const q = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
-    document.getElementById("partnerQuestion").innerText = q;
-    speakText(q);
+    currentSpeakIdx = (currentSpeakIdx + 1) % SPEAK_PROMPTS.length;
+    const item = SPEAK_PROMPTS[currentSpeakIdx];
+    document.getElementById("partnerQuestion").innerText = item.q;
+    document.getElementById("sampleSpeakBox").style.display = "none";
+    speakText(item.q);
+  }
+  function toggleSampleSpeak() {
+    const box = document.getElementById("sampleSpeakBox");
+    if (box.style.display === "block") {
+      box.style.display = "none";
+      return;
+    }
+    const sample = SPEAK_PROMPTS[currentSpeakIdx].sample;
+    box.style.display = "block";
+    box.innerHTML = `<strong>إجابة نموذجية مقترحة:</strong>
+      <div class="en-text">${sample}</div>
+      <div class="btn-group"><button onclick="speakText(\`${sample.replace(/'/g, "\\'")}\`)">🔊 استمع للإجابة</button></div>`;
   }
   function speakText(text) {
     if ('speechSynthesis' in window) {
@@ -593,29 +704,73 @@
     rec.onresult = (e) => {
       const txt = e.results[0][0].transcript;
       document.getElementById("speechTranscript").value = txt;
-      const box = document.getElementById("partnerReply");
-      box.style.display = "block";
-      box.innerHTML = `<strong>رد الشريك:</strong> Great job! You said: "${txt}". Try to add one more sentence.`;
-      speakText("Great job! Try to add one more sentence.");
       btn.innerText = "🎤 اضغط وتكلم بالإنجليزية";
+      analyzeSpeech();
     };
     rec.onerror = () => { btn.innerText = "🎤 اضغط وتكلم بالإنجليزية"; };
   }
-
-  function checkWriting() {
-    const text = document.getElementById("writingArea").value.trim();
-    const box = document.getElementById("writingFeedback");
+  function analyzeSpeech() {
+    const raw = document.getElementById("speechTranscript").value;
+    const res = autoCorrectText(raw);
+    const box = document.getElementById("partnerReply");
     box.style.display = "block";
-    if (!text) return box.innerHTML = "اكتب جملة واحدة على الأقل أولاً.";
-    const words = text.split(/\s+/).length;
-    const issues = [];
-    if (text[0] !== text[0].toUpperCase()) issues.push("• ابدأ الجملة الأولى بحرف كبير.");
-    if (!/[.!?]$/.test(text)) issues.push("• ضع نقطة (.) في نهاية الفقرة.");
-    if (/\bi\b/.test(text)) issues.push("• الضمير <strong>i</strong> يُكتب دائماً <strong>I</strong>.");
-    box.innerHTML = `<strong>عدد الكلمات:</strong> ${words} كلمة.<br>` +
-      (issues.length ? issues.join("<br>") : "✅ القواعد الشكلية ممتازة!");
+    if (!res.words) {
+      box.innerHTML = res.notes[0];
+      return;
+    }
+    const tip = res.notes.length
+      ? `<div style="margin-top:6px;"><strong>ملاحظات للتطوير:</strong><br>${res.notes.join("<br>")}</div>`
+      : `<div style="margin-top:6px; color:#7cd4be;">✅ جملتك سليمة وواضحة! حاول إضافة جملة ثانية لتطويل المحادثة.</div>`;
+
+    box.innerHTML = `<strong>الصياغة المصححة المقترحة (${res.words} كلمة):</strong>
+      <div class="en-text">${res.corrected}</div>
+      <div class="btn-group"><button onclick="speakText(\`${res.corrected.replace(/'/g, "\\'")}\`)">🔊 اسمعها بالنطق الصحيح</button></div>
+      ${tip}`;
+    speakText(res.corrected);
+  }
+  function copySpeechForAI() {
+    const text = document.getElementById("speechTranscript").value.trim();
+    if (!text) return alert("تحدث أو اكتب إجابتك أولاً.");
+    const q = SPEAK_PROMPTS[currentSpeakIdx].q;
+    const prompt = `Correct my spoken English answer to this question and suggest a more natural reply (explain simply in Arabic).\nQuestion: ${q}\nMy answer: ${text}`;
+    navigator.clipboard.writeText(prompt);
+    alert("تم النسخ! الصقه في المحادثة لأعطيك تصحيحاً وتطويراً مفصلاً.");
   }
 
+  /* ====== الكتابة ====== */
+  function nextWritingPrompt() {
+    currentWriteIdx = (currentWriteIdx + 1) % WRITE_PROMPTS.length;
+    document.getElementById("writingPromptText").innerText = WRITE_PROMPTS[currentWriteIdx].q;
+    document.getElementById("sampleWritingBox").style.display = "none";
+  }
+  function toggleSampleWriting() {
+    const box = document.getElementById("sampleWritingBox");
+    if (box.style.display === "block") {
+      box.style.display = "none";
+      return;
+    }
+    const sample = WRITE_PROMPTS[currentWriteIdx].sample;
+    box.style.display = "block";
+    box.innerHTML = `<strong>نموذج كتابة مقترح لتقارن به:</strong>
+      <div class="en-text">${sample}</div>`;
+  }
+  function checkWriting() {
+    const raw = document.getElementById("writingArea").value;
+    const res = autoCorrectText(raw);
+    const box = document.getElementById("writingFeedback");
+    box.style.display = "block";
+    if (!res.words) {
+      box.innerHTML = res.notes[0];
+      return;
+    }
+    const notesHtml = res.notes.length
+      ? `<div style="margin-top:6px;"><strong>الأخطاء التي تم رصدها:</strong><br>${res.notes.join("<br>")}</div>`
+      : `<div style="margin-top:6px; color:#7cd4be;">✅ القواعد الشكلية الأساسية ممتازة!</div>`;
+
+    box.innerHTML = `<strong>عدد الكلمات:</strong> ${res.words} كلمة.${notesHtml}
+      <div style="margin-top:8px;"><strong>النسخة المصححة:</strong></div>
+      <div class="en-text">${res.corrected}</div>`;
+  }
   function copyForAI() {
     const text = document.getElementById("writingArea").value.trim();
     if (!text) return alert("اكتب نصاً أولاً.");
