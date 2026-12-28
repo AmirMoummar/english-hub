@@ -2,172 +2,276 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>منصتي لإتقان الإنجليزية | A1 → C1</title>
   <link rel="manifest" href="manifest.json">
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg: #121417;
-      --card: #1b1f24;
-      --card-hover: #22272e;
+      --bg: #0f1216;
+      --card: #181c22;
+      --card-hover: #21262e;
       --accent: #4c8c7c;
       --accent-hover: #5da694;
       --text: #e6edf3;
       --muted: #8b949e;
-      --border: #30363d;
+      --border: #2a3038;
       --danger: #d9534f;
+      --nav-h: 64px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
-    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); line-height: 1.7; }
-    .container { max-width: 1050px; margin: 0 auto; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px 12px calc(var(--nav-h) + 18px) 12px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
+
+    /* الهيدر العلوي المدمج */
     header {
-      background: var(--card); border: 1px solid var(--border);
-      padding: 18px 22px; border-radius: 14px; margin-bottom: 18px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    header h1 { margin: 0; font-size: 1.35rem; }
+    header h1 { margin: 0; font-size: 1rem; white-space: nowrap; }
+    .sub-rule { color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
     .badge {
-      background: rgba(76,140,124,0.2); color: #7cd4be;
-      padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+      background: rgba(76,140,124,0.18);
+      color: #7cd4be;
+      padding: 3px 9px;
+      border-radius: 16px;
+      font-size: 0.72rem;
+      font-weight: 600;
       border: 1px solid var(--accent);
+      white-space: nowrap;
     }
-    .sync-status {
-      font-size: 0.8rem; color: #7cd4be; display: inline-flex; align-items: center; gap: 5px;
+    .sync-status { font-size: 0.7rem; color: #7cd4be; }
+
+    /* شريط المؤقت المدمج */
+    .timer-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .timer-display { font-size: 1.25rem; font-weight: bold; font-family: monospace; color: #7cd4be; }
+
+    /* البطاقات */
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      padding: 18px; border-radius: 12px; margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 10px;
     }
-    .stat-title { color: var(--muted); font-size: 0.85rem; }
-    .stat-value { font-size: 1.4rem; font-weight: bold; margin-top: 4px; }
-    .progress-bar { width: 100%; height: 9px; background: #0d1117; border-radius: 10px; overflow: hidden; margin-top: 8px; }
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mini-stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .stat-title { color: var(--muted); font-size: 0.72rem; }
+    .stat-value { font-size: 1rem; font-weight: bold; margin-top: 2px; }
+    .progress-bar { width: 100%; height: 6px; background: #0b0e11; border-radius: 10px; overflow: hidden; margin-top: 5px; }
     .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s; }
-    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
     button, .btn-link {
-      background: var(--card-hover); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
-      transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: 0.15s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
-    button:hover:not(:disabled), .btn-link:hover { border-color: var(--accent); }
     button.active, button.primary, .btn-link.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
     button.danger { background: transparent; border-color: var(--danger); color: #ff8b88; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-    .tab-content { display: none; }
+
+    /* المحتوى */
+    .tab-content { display: none; animation: fadeIn 0.2s ease; }
     .tab-content.active { display: block; }
-    .source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
-    .source-card {
-      background: #14181c; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
     }
-    .source-card h4 { margin: 0; color: #7cd4be; font-size: 1rem; }
-    .source-card p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+    .section-head h3 { margin: 0; font-size: 1rem; }
+
+    /* شبكة المصادر - عمودين مدمجين على الجوال */
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 380px) {
+      .source-grid { grid-template-columns: 1fr; }
+    }
+    .source-card {
+      background: #12161b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .source-card h4 { margin: 0; color: #7cd4be; font-size: 0.88rem; }
+    .source-card p { margin: 0; color: var(--muted); font-size: 0.74rem; line-height: 1.4; }
+    .source-card .btn-link { width: 100%; padding: 6px 8px; font-size: 0.78rem; }
+
     textarea {
-      width: 100%; min-height: 110px; background: #0d1117; color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.95rem;
-      direction: ltr; text-align: left; resize: vertical; margin-top: 8px;
+      width: 100%;
+      min-height: 95px;
+      background: #0d1117;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.9rem;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+      margin-top: 8px;
     }
     .feedback-box {
-      background: #14181c; border-right: 3px solid var(--accent); padding: 12px;
-      border-radius: 6px; margin-top: 10px; font-size: 0.9rem; display: none;
+      background: #12161b;
+      border-right: 3px solid var(--accent);
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      display: none;
     }
-    .timer-display { font-size: 1.8rem; font-weight: bold; font-family: monospace; color: #7cd4be; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
-    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
     th { color: var(--muted); }
+
+    /* شريط التنقل السفلي الثابت (مثل التطبيقات الحقيقية) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      background: #14181e;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 1000;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bottom-nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      flex: 1;
+      height: 100%;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.68rem;
+      padding: 4px 2px;
+      border-radius: 0;
+    }
+    .bottom-nav button .icon { font-size: 1.2rem; line-height: 1; }
+    .bottom-nav button.active {
+      background: transparent;
+      color: #7cd4be;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
 <div class="container">
+  <!-- الهيدر المدمج -->
   <header>
     <div>
-      <h1>◆ منصتي لإتقان الإنجليزية (A1 → C1)</h1>
-      <div style="color:var(--muted); font-size:0.85rem;">قاعدة 80% مدخلات (استماع + قراءة) | 20% مخرجات (محادثة + كتابة)</div>
+      <h1>◆ منصتي لإتقان الإنجليزية</h1>
+      <div class="sub-rule">80% مدخلات | 20% مخرجات</div>
     </div>
-    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
-      <div class="badge" id="currentLevelBadge">المستوى: A1 (المرحلة 1)</div>
-      <div class="sync-status" id="syncStatus">🟡 جاري الاتصال بالسحابة...</div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:3px;">
+      <div class="badge" id="currentLevelBadge">المستوى: A1</div>
+      <div class="sync-status" id="syncStatus">🟡 جاري الاتصال...</div>
     </div>
   </header>
 
-  <!-- الإحصائيات -->
-  <div class="grid">
-    <div class="card" style="margin:0">
-      <div class="stat-title">إجمالي الساعات المنجزة</div>
-      <div class="stat-value"><span id="totalHours">0.0</span> / 700 ساعة</div>
-      <div class="progress-bar"><div class="progress-fill" id="overallProgress"></div></div>
-    </div>
-    <div class="card" style="margin:0">
-      <div class="stat-title">تقدم المستوى الحالي (<span id="lvlRange">A1 → A2</span>)</div>
-      <div class="stat-value"><span id="lvlHours">0.0</span> / <span id="lvlTarget">100</span> ساعة</div>
-      <div class="progress-bar"><div class="progress-fill" id="lvlProgress"></div></div>
-    </div>
-    <div class="card" style="margin:0">
-      <div class="stat-title">كم ستدرس اليوم؟</div>
-      <div class="btn-group" style="margin-top:6px">
-        <button id="btn60" onclick="selectDailyTime(60)" class="active" style="padding:5px 10px">ساعة</button>
-        <button id="btn90" onclick="selectDailyTime(90)" style="padding:5px 10px">ساعة ونصف</button>
-        <button id="btn120" onclick="selectDailyTime(120)" style="padding:5px 10px">ساعتان</button>
-      </div>
-      <div id="splitMini" style="color:var(--muted); font-size:0.78rem; margin-top:6px;"></div>
-    </div>
-  </div>
-
-  <!-- المؤقت العام للجلسة -->
-  <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-    <div>
-      <strong>⏱️ مؤقت الجلسة الحالية:</strong>
-      <div style="color:var(--muted); font-size:0.85rem;">شغّل المؤقت أثناء استخدام أي مصدر خارجي ثم اضغط "حفظ الإنجاز" في كل مهارة.</div>
+  <!-- المؤقت المدمج -->
+  <div class="timer-bar">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span style="font-size:0.85rem; font-weight:600;">⏱️ المؤقت:</span>
+      <span class="timer-display" id="timerDisplay">00:00</span>
     </div>
     <div class="btn-group" style="margin:0;">
-      <span class="timer-display" id="timerDisplay">00:00</span>
-      <button class="primary" onclick="toggleTimer()" id="timerBtn">▶ بدء</button>
-      <button onclick="resetTimer()">إعادة</button>
+      <button class="primary" onclick="toggleTimer()" id="timerBtn" style="padding:5px 12px;">▶ بدء</button>
+      <button onclick="resetTimer()" style="padding:5px 10px;">إعادة</button>
     </div>
-  </div>
-
-  <!-- التبويبات -->
-  <div class="tabs">
-    <button class="active" onclick="switchTab('listening', this)">🎧 1. مصادر الاستماع</button>
-    <button onclick="switchTab('reading', this)">📖 2. مصادر القراءة</button>
-    <button onclick="switchTab('speaking', this)">🎙️ 3. شريك المحادثة</button>
-    <button onclick="switchTab('writing', this)">✍️ 4. مختبر الكتابة</button>
-    <button onclick="switchTab('log', this)">📊 السجل والحفظ</button>
   </div>
 
   <!-- التبويب 1: الاستماع -->
   <div id="listening" class="tab-content active">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h3 style="margin:0">🎧 هدف الاستماع لليوم: <span id="listenTargetMins">24</span> دقيقة</h3>
-        <button class="primary" onclick="markTaskDone('listen')">✅ أنهيت الاستماع (احسب الوقت)</button>
+      <div class="section-head">
+        <h3>🎧 الاستماع: <span id="listenTargetMins">24</span> د</h3>
+        <button class="primary" onclick="markTaskDone('listen')">✅ أنهيت الاستماع</button>
       </div>
-      <p style="color:var(--muted); font-size:0.88rem; margin:8px 0;">
-        اختر أحد المصادر التالية. تذكّر قاعدة <strong>الفهم من 30% إلى 50%</strong>؛ لا تتوقف لترجمة كل كلمة.
+      <p style="color:var(--muted); font-size:0.78rem; margin:4px 0 8px;">
+        قاعدة <strong>الفهم 30%–50%</strong>؛ لا تتوقف لترجمة كل كلمة.
       </p>
       <div class="source-grid">
         <div class="source-card">
           <h4>Spotlight English</h4>
-          <p>الأفضل لمستوى A1–A2. نطق بطيء وواضح جداً، مدة الحلقة 15 دقيقة مع نص مكتوب.</p>
-          <a class="btn-link primary" href="https://spotlightenglish.com/" target="_blank">🔗 فتح الموقع</a>
+          <p>الأفضل لمستوى A1–A2. نطق بطيء وواضح، 15 دقيقة مع نص.</p>
+          <a class="btn-link primary" href="https://spotlightenglish.com/" target="_blank">🔗 فتح</a>
         </div>
         <div class="source-card">
           <h4>BBC Learning English</h4>
-          <p>ممتاز للتدرج من A2 إلى B1 عبر سلاسل منظمة وحلقات قصيرة ومفيدة.</p>
-          <a class="btn-link" href="https://www.bbc.co.uk/learningenglish/" target="_blank">🔗 فتح الموقع</a>
+          <p>ممتاز للتدرج من A2 إلى B1 عبر سلاسل منظمة وحلقات قصيرة.</p>
+          <a class="btn-link" href="https://www.bbc.co.uk/learningenglish/" target="_blank">🔗 فتح</a>
         </div>
         <div class="source-card">
-          <h4>ELLLO Listening Library</h4>
-          <p>مكتبة محادثات حقيقية مصنفة بدقة من A1 (Beginner) إلى C1 مع نصوص.</p>
-          <a class="btn-link" href="https://www.elllo.org/" target="_blank">🔗 فتح الموقع</a>
+          <h4>ELLLO Library</h4>
+          <p>محادثات حقيقية مصنفة من A1 إلى C1 مع نصوص.</p>
+          <a class="btn-link" href="https://www.elllo.org/" target="_blank">🔗 فتح</a>
         </div>
         <div class="source-card">
-          <h4>بودكاست دليلك اليومي</h4>
-          <p>مصدرك السابق للاستماع اليومي المتكرر وبناء عادة السمع.</p>
-          <a class="btn-link" href="https://dalilk.com/links/daily-podcast" target="_blank">🔗 فتح الموقع</a>
+          <h4>بودكاست دليلك</h4>
+          <p>مصدرك السابق للاستماع اليومي وبناء عادة السمع.</p>
+          <a class="btn-link" href="https://dalilk.com/links/daily-podcast" target="_blank">🔗 فتح</a>
         </div>
       </div>
     </div>
@@ -176,33 +280,33 @@
   <!-- التبويب 2: القراءة -->
   <div id="reading" class="tab-content">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h3 style="margin:0">📖 هدف القراءة لليوم: <span id="readTargetMins">24</span> دقيقة</h3>
-        <button class="primary" onclick="markTaskDone('read')">✅ أنهيت القراءة (احسب الوقت)</button>
+      <div class="section-head">
+        <h3>📖 القراءة: <span id="readTargetMins">24</span> د</h3>
+        <button class="primary" onclick="markTaskDone('read')">✅ أنهيت القراءة</button>
       </div>
-      <p style="color:var(--muted); font-size:0.88rem; margin:8px 0;">
-        اقرأ بنسق هادئ ومستمر. انتقل للمستوى الأعلى في هذه المواقع كلما زادت ساعاتك.
+      <p style="color:var(--muted); font-size:0.78rem; margin:4px 0 8px;">
+        اقرأ بنسق هادئ ومستمر، وانتقل للمستوى الأعلى كلما زادت ساعاتك.
       </p>
       <div class="source-grid">
         <div class="source-card">
           <h4>News in Levels</h4>
-          <p>أخبار حقيقية بـ 3 مستويات: اختر Level 1 لـ A1، وLevel 2 لـ A2–B1.</p>
-          <a class="btn-link primary" href="https://www.newsinlevels.com/" target="_blank">🔗 فتح الموقع</a>
+          <p>أخبار بـ 3 مستويات: Level 1 لـ A1، وLevel 2 لـ A2–B1.</p>
+          <a class="btn-link primary" href="https://www.newsinlevels.com/" target="_blank">🔗 فتح</a>
         </div>
         <div class="source-card">
-          <h4>British Council (Reading)</h4>
-          <p>نصوص رسمية مصنفة بدقة حسب الإطار الأوروبي (A1, A2, B1, B2, C1).</p>
-          <a class="btn-link" href="https://learnenglish.britishcouncil.org/skills/reading" target="_blank">🔗 فتح الموقع</a>
+          <h4>British Council</h4>
+          <p>نصوص رسمية مصنفة حسب الإطار الأوروبي (A1 → C1).</p>
+          <a class="btn-link" href="https://learnenglish.britishcouncil.org/skills/reading" target="_blank">🔗 فتح</a>
         </div>
         <div class="source-card">
-          <h4>Lingua.com Reading</h4>
-          <p>قصص ونصوص قصيرة جداً وممتعة ومناسبة تماماً لبداية مستوى A1.</p>
-          <a class="btn-link" href="https://lingua.com/english/reading/" target="_blank">🔗 فتح الموقع</a>
+          <h4>Lingua.com</h4>
+          <p>قصص ونصوص قصيرة جداً ومناسبة لبداية مستوى A1.</p>
+          <a class="btn-link" href="https://lingua.com/english/reading/" target="_blank">🔗 فتح</a>
         </div>
         <div class="source-card">
-          <h4>مكتبة قراءة الطلاقة – دليلك</h4>
-          <p>مصدرك السابق لقراءة الطلاقة والاسترسال دون ترجمة حرفية.</p>
-          <a class="btn-link" href="https://dalilk.com/resources/fluency/read" target="_blank">🔗 فتح الموقع</a>
+          <h4>قراءة الطلاقة – دليلك</h4>
+          <p>مصدرك السابق لقراءة الطلاقة والاسترسال دون ترجمة.</p>
+          <a class="btn-link" href="https://dalilk.com/resources/fluency/read" target="_blank">🔗 فتح</a>
         </div>
       </div>
     </div>
@@ -211,22 +315,22 @@
   <!-- التبويب 3: المحادثة -->
   <div id="speaking" class="tab-content">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h3 style="margin:0">🎙️ شريك المحادثة (الهدف: <span id="speakTargetMins">6</span> دقائق)</h3>
-        <button class="primary" onclick="markTaskDone('speak')">✅ أنهيت المحادثة (احسب الوقت)</button>
+      <div class="section-head">
+        <h3>🎙️ المحادثة: <span id="speakTargetMins">6</span> د</h3>
+        <button class="primary" onclick="markTaskDone('speak')">✅ أنهيت المحادثة</button>
       </div>
-      <div class="feedback-box" style="display:block; margin-top:12px;">
-        <strong>سؤال الشريك لك:</strong>
-        <div id="partnerQuestion" style="direction:ltr; text-align:left; font-size:1.05rem; margin-top:6px; color:#fff;">
+      <div class="feedback-box" style="display:block; margin-top:8px;">
+        <strong style="font-size:0.8rem;">سؤال الشريك لك:</strong>
+        <div id="partnerQuestion" style="direction:ltr; text-align:left; font-size:0.95rem; margin-top:4px; color:#fff;">
           What did you listen to or read today? Tell me 2 simple sentences about it.
         </div>
         <div class="btn-group" style="margin-top:8px;">
-          <button onclick="speakText(document.getElementById('partnerQuestion').innerText)">🔊 استمع للسؤال</button>
+          <button onclick="speakText(document.getElementById('partnerQuestion').innerText)">🔊 استمع</button>
           <button onclick="nextPrompt()">🔄 سؤال جديد</button>
         </div>
       </div>
       <div class="btn-group">
-        <button class="primary" onclick="startListening()" id="listenBtn">🎤 اضغط وتكلم بالإنجليزية</button>
+        <button class="primary" style="width:100%;" onclick="startListening()" id="listenBtn">🎤 اضغط وتكلم بالإنجليزية</button>
       </div>
       <textarea id="speechTranscript" placeholder="سيظهر كلامك هنا بالإنجليزية..."></textarea>
       <div id="partnerReply" class="feedback-box"></div>
@@ -236,36 +340,80 @@
   <!-- التبويب 4: الكتابة -->
   <div id="writing" class="tab-content">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h3 style="margin:0">✍️ مختبر الكتابة (الهدف: <span id="writeTargetMins">6</span> دقائق)</h3>
-        <button class="primary" onclick="markTaskDone('write')">✅ أنهيت الكتابة (احسب الوقت)</button>
+      <div class="section-head">
+        <h3>✍️ الكتابة: <span id="writeTargetMins">6</span> د</h3>
+        <button class="primary" onclick="markTaskDone('write')">✅ أنهيت الكتابة</button>
       </div>
-      <p style="color:var(--muted); font-size:0.9rem;">اكتب 3 إلى 6 جمل بالإنجليزية عن يومك أو عن الحلقة/النص الذي قرأته اليوم، ثم افحصها أو انسخها للتصحيح العميق.</p>
+      <p style="color:var(--muted); font-size:0.78rem; margin:4px 0;">
+        اكتب 3 إلى 6 جمل عن يومك أو النص الذي قرأته اليوم، ثم افحصها أو انسخها للتصحيح.
+      </p>
       <textarea id="writingArea" placeholder="Write your paragraph in English here..."></textarea>
       <div class="btn-group">
         <button class="primary" onclick="checkWriting()">✅ فحص مبدئي</button>
-        <button onclick="copyForAI()">📋 نسخ للتصحيح العميق في المحادثة</button>
+        <button onclick="copyForAI()">📋 نسخ للتصحيح</button>
       </div>
       <div id="writingFeedback" class="feedback-box"></div>
     </div>
   </div>
 
-  <!-- التبويب 5: السجل -->
+  <!-- التبويب 5: السجل والإحصائيات -->
   <div id="log" class="tab-content">
+    <div class="mini-stats">
+      <div class="mini-stat-box">
+        <div class="stat-title">إجمالي الساعات</div>
+        <div class="stat-value"><span id="totalHours">0.0</span> / 700</div>
+        <div class="progress-bar"><div class="progress-fill" id="overallProgress"></div></div>
+      </div>
+      <div class="mini-stat-box">
+        <div class="stat-title">المستوى (<span id="lvlRange">A1 → A2</span>)</div>
+        <div class="stat-value"><span id="lvlHours">0.0</span> / <span id="lvlTarget">100</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="lvlProgress"></div></div>
+      </div>
+    </div>
+
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0">📊 سجل الأيام والساعات المحفوظة</h3>
-        <button class="danger" onclick="clearAllData()">مسح السجل</button>
+      <div class="stat-title">كم ستدرس اليوم؟</div>
+      <div class="btn-group" style="margin-top:6px;">
+        <button id="btn60" onclick="selectDailyTime(60)" class="active" style="flex:1;">ساعة</button>
+        <button id="btn90" onclick="selectDailyTime(90)" style="flex:1;">ساعة ونصف</button>
+        <button id="btn120" onclick="selectDailyTime(120)" style="flex:1;">ساعتان</button>
+      </div>
+      <div id="splitMini" style="color:var(--muted); font-size:0.75rem; margin-top:8px; text-align:center;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h3>📊 سجل الأيام</h3>
+        <button class="danger" onclick="clearAllData()" style="padding:4px 10px; font-size:0.75rem;">مسح السجل</button>
       </div>
       <table>
         <thead>
-          <tr><th>التاريخ</th><th>المهارة</th><th>الوقت المحسوب</th><th>المستوى</th></tr>
+          <tr><th>التاريخ</th><th>المهارة</th><th>الوقت</th><th>المستوى</th></tr>
         </thead>
         <tbody id="logTableBody"></tbody>
       </table>
     </div>
   </div>
 </div>
+
+<!-- شريط التنقل السفلي الثابت -->
+<nav class="bottom-nav">
+  <button class="active" onclick="switchTab('listening', this)">
+    <span class="icon">🎧</span><span>الاستماع</span>
+  </button>
+  <button onclick="switchTab('reading', this)">
+    <span class="icon">📖</span><span>القراءة</span>
+  </button>
+  <button onclick="switchTab('speaking', this)">
+    <span class="icon">🎙️</span><span>المحادثة</span>
+  </button>
+  <button onclick="switchTab('writing', this)">
+    <span class="icon">✍️</span><span>الكتابة</span>
+  </button>
+  <button onclick="switchTab('log', this)">
+    <span class="icon">📊</span><span>تقدمي</span>
+  </button>
+</nav>
 
 <script>
   // ====== إعدادات Firebase الخاصة بك ======
@@ -303,7 +451,6 @@
     logs: []
   };
 
-  // المزامنة اللحظية مع السحابة
   dbRef.on("value", (snapshot) => {
     const cloudData = snapshot.val();
     const statusEl = document.getElementById("syncStatus");
@@ -313,11 +460,11 @@
       localStorage.setItem("englishHubFinal", JSON.stringify(state));
       renderUI();
     }
-    statusEl.innerText = "🟢 متصل ومتزامن سحابياً";
+    statusEl.innerText = "🟢 متزامن سحابياً";
     statusEl.style.color = "#7cd4be";
-  }, (err) => {
+  }, () => {
     const statusEl = document.getElementById("syncStatus");
-    statusEl.innerText = "🔴 غير متصل (حفظ محلي فقط)";
+    statusEl.innerText = "🔴 حفظ محلي فقط";
     statusEl.style.color = "#ff8b88";
   });
 
@@ -479,19 +626,14 @@
 
   function switchTab(id, btn) {
     document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-    document.querySelectorAll(".tabs button").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".bottom-nav button").forEach(el => el.classList.remove("active"));
     document.getElementById(id).classList.add("active");
     btn.classList.add("active");
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   renderUI();
-</script>
-</body>
-</html>
 
-  renderUI();
-
-<script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js');
   }
