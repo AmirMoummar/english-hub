@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصتي لإتقان الإنجليزية | A1 → C1</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --card: #1b1f24;
+      --card-hover: #22272e;
+      --accent: #4c8c7c;
+      --accent-hover: #5da694;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --border: #30363d;
+      --danger: #d9534f;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); line-height: 1.7; }
+    .container { max-width: 1050px; margin: 0 auto; }
+    header {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 18px 22px; border-radius: 14px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    .badge {
+      background: rgba(76,140,124,0.2); color: #7cd4be;
+      padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+      border: 1px solid var(--accent);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 18px; border-radius: 12px; margin-bottom: 16px;
+    }
+    .stat-title { color: var(--muted); font-size: 0.85rem; }
+    .stat-value { font-size: 1.4rem; font-weight: bold; margin-top: 4px; }
+    .progress-bar { width: 100%; height: 9px; background: #0d1117; border-radius: 10px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.4s; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    button, .btn-link {
+      background: var(--card-hover); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+      transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover:not(:disabled), .btn-link:hover { border-color: var(--accent); }
+    button.active, button.primary, .btn-link.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.danger { background: transparent; border-color: var(--danger); color: #ff8b88; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+    .source-card {
+      background: #14181c; border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .source-card h4 { margin: 0; color: #7cd4be; font-size: 1rem; }
+    .source-card p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+    textarea {
+      width: 100%; min-height: 110px; background: #0d1117; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.95rem;
+      direction: ltr; text-align: left; resize: vertical; margin-top: 8px;
+    }
+    .feedback-box {
+      background: #14181c; border-right: 3px solid var(--accent); padding: 12px;
+      border-radius: 6px; margin-top: 10px; font-size: 0.9rem; display: none;
+    }
+    .timer-display { font-size: 1.8rem; font-weight: bold; font-family: monospace; color: #7cd4be; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>◆ منصتي لإتقان الإنجليزية (A1 → C1)</h1>
+      <div style="color:var(--muted); font-size:0.85rem;">قاعدة 80% مدخلات (استماع + قراءة) | 20% مخرجات (محادثة + كتابة)</div>
+    </div>
+    <div class="badge" id="currentLevelBadge">المستوى: A1 (المرحلة 1)</div>
+  </header>
+
+  <!-- الإحصائيات -->
+  <div class="grid">
+    <div class="card" style="margin:0">
+      <div class="stat-title">إجمالي الساعات المنجزة</div>
+      <div class="stat-value"><span id="totalHours">0.0</span> / 700 ساعة</div>
+      <div class="progress-bar"><div class="progress-fill" id="overallProgress"></div></div>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="stat-title">تقدم المستوى الحالي (<span id="lvlRange">A1 → A2</span>)</div>
+      <div class="stat-value"><span id="lvlHours">0.0</span> / <span id="lvlTarget">100</span> ساعة</div>
+      <div class="progress-bar"><div class="progress-fill" id="lvlProgress"></div></div>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="stat-title">كم ستدرس اليوم؟</div>
+      <div class="btn-group" style="margin-top:6px">
+        <button id="btn60" onclick="selectDailyTime(60)" class="active" style="padding:5px 10px">ساعة</button>
+        <button id="btn90" onclick="selectDailyTime(90)" style="padding:5px 10px">ساعة ونصف</button>
+        <button id="btn120" onclick="selectDailyTime(120)" style="padding:5px 10px">ساعتان</button>
+      </div>
+      <div id="splitMini" style="color:var(--muted); font-size:0.78rem; margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- المؤقت العام للجلسة -->
+  <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <div>
+      <strong>⏱️ مؤقت الجلسة الحالية:</strong>
+      <div style="color:var(--muted); font-size:0.85rem;">شغّل المؤقت أثناء استخدام أي مصدر خارجي ثم اضغط "حفظ الإنجاز" في كل مهارة.</div>
+    </div>
+    <div class="btn-group" style="margin:0;">
+      <span class="timer-display" id="timerDisplay">00:00</span>
+      <button class="primary" onclick="toggleTimer()" id="timerBtn">▶ بدء</button>
+      <button onclick="resetTimer()">إعادة</button>
+    </div>
+  </div>
+
+  <!-- التبويبات -->
+  <div class="tabs">
+    <button class="active" onclick="switchTab('listening', this)">🎧 1. مصادر الاستماع</button>
+    <button onclick="switchTab('reading', this)">📖 2. مصادر القراءة</button>
+    <button onclick="switchTab('speaking', this)">🎙️ 3. شريك المحادثة</button>
+    <button onclick="switchTab('writing', this)">✍️ 4. مختبر الكتابة</button>
+    <button onclick="switchTab('log', this)">📊 السجل والحفظ</button>
+  </div>
+
+  <!-- التبويب 1: الاستماع -->
+  <div id="listening" class="tab-content active">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0">🎧 هدف الاستماع لليوم: <span id="listenTargetMins">24</span> دقيقة</h3>
+        <button class="primary" onclick="markTaskDone('listen')">✅ أنهيت الاستماع (احسب الوقت)</button>
+      </div>
+      <p style="color:var(--muted); font-size:0.88rem; margin:8px 0;">
+        اختر أحد المصادر التالية. تذكّر قاعدة <strong>الفهم من 30% إلى 50%</strong>؛ لا تتوقف لترجمة كل كلمة.
+      </p>
+      <div class="source-grid">
+        <div class="source-card">
+          <h4>Spotlight English</h4>
+          <p>الأفضل لمستوى A1–A2. نطق بطيء وواضح جداً، مدة الحلقة 15 دقيقة مع نص مكتوب.</p>
+          <a class="btn-link primary" href="https://spotlightenglish.com/" target="_blank">🔗 فتح الموقع</a>
+        </div>
+        <div class="source-card">
+          <h4>BBC Learning English</h4>
+          <p>ممتاز للتدرج من A2 إلى B1 عبر سلاسل منظمة وحلقات قصيرة ومفيدة.</p>
+          <a class="btn-link" href="https://www.bbc.co.uk/learningenglish/" target="_blank">🔗 فتح الموقع</a>
+        </div>
+        <div class="source-card">
+          <h4>ELLLO Listening Library</h4>
+          <p>مكتبة محادثات حقيقية مصنفة بدقة من A1 (Beginner) إلى C1 مع نصوص.</p>
+          <a class="btn-link" href="https://www.elllo.org/" target="_blank">🔗 فتح الموقع</a>
+        </div>
+        <div class="source-card">
+          <h4>بودكاست دليلك اليومي</h4>
+          <p>مصدرك السابق للاستماع اليومي المتكرر وبناء عادة السمع.</p>
+          <a class="btn-link" href="https://dalilk.com/links/daily-podcast" target="_blank">🔗 فتح الموقع</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- التبويب 2: القراءة -->
+  <div id="reading" class="tab-content">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0">📖 هدف القراءة لليوم: <span id="readTargetMins">24</span> دقيقة</h3>
+        <button class="primary" onclick="markTaskDone('read')">✅ أنهيت القراءة (احسب الوقت)</button>
+      </div>
+      <p style="color:var(--muted); font-size:0.88rem; margin:8px 0;">
+        اقرأ بنسق هادئ ومستمر. انتقل للمستوى الأعلى في هذه المواقع كلما زادت ساعاتك.
+      </p>
+      <div class="source-grid">
+        <div class="source-card">
+          <h4>News in Levels</h4>
+          <p>أخبار حقيقية بـ 3 مستويات: اختر Level 1 لـ A1، وLevel 2 لـ A2–B1.</p>
+          <a class="btn-link primary" href="https://www.newsinlevels.com/" target="_blank">🔗 فتح الموقع</a>
+        </div>
+        <div class="source-card">
+          <h4>British Council (Reading)</h4>
+          <p>نصوص رسمية مصنفة بدقة حسب الإطار الأوروبي (A1, A2, B1, B2, C1).</p>
+          <a class="btn-link" href="https://learnenglish.britishcouncil.org/skills/reading" target="_blank">🔗 فتح الموقع</a>
+        </div>
+        <div class="source-card">
+          <h4>Lingua.com Reading</h4>
+          <p>قصص ونصوص قصيرة جداً وممتعة ومناسبة تماماً لبداية مستوى A1.</p>
+          <a class="btn-link" href="https://lingua.com/english/reading/" target="_blank">🔗 فتح الموقع</a>
+        </div>
+        <div class="source-card">
+          <h4>مكتبة قراءة الطلاقة – دليلك</h4>
+          <p>مصدرك السابق لقراءة الطلاقة والاسترسال دون ترجمة حرفية.</p>
+          <a class="btn-link" href="https://dalilk.com/resources/fluency/read" target="_blank">🔗 فتح الموقع</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- التبويب 3: المحادثة -->
+  <div id="speaking" class="tab-content">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0">🎙️ شريك المحادثة (الهدف: <span id="speakTargetMins">6</span> دقائق)</h3>
+        <button class="primary" onclick="markTaskDone('speak')">✅ أنهيت المحادثة (احسب الوقت)</button>
+      </div>
+      <div class="feedback-box" style="display:block; margin-top:12px;">
+        <strong>سؤال الشريك لك:</strong>
+        <div id="partnerQuestion" style="direction:ltr; text-align:left; font-size:1.05rem; margin-top:6px; color:#fff;">
+          What did you listen to or read today? Tell me 2 simple sentences about it.
+        </div>
+        <div class="btn-group" style="margin-top:8px;">
+          <button onclick="speakText(document.getElementById('partnerQuestion').innerText)">🔊 استمع للسؤال</button>
+          <button onclick="nextPrompt()">🔄 سؤال جديد</button>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="primary" onclick="startListening()" id="listenBtn">🎤 اضغط وتكلم بالإنجليزية</button>
+      </div>
+      <textarea id="speechTranscript" placeholder="سيظهر كلامك هنا بالإنجليزية..."></textarea>
+      <div id="partnerReply" class="feedback-box"></div>
+    </div>
+  </div>
+
+  <!-- التبويب 4: الكتابة -->
+  <div id="writing" class="tab-content">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0">✍️ مختبر الكتابة (الهدف: <span id="writeTargetMins">6</span> دقائق)</h3>
+        <button class="primary" onclick="markTaskDone('write')">✅ أنهيت الكتابة (احسب الوقت)</button>
+      </div>
+      <p style="color:var(--muted); font-size:0.9rem;">اكتب 3 إلى 6 جمل بالإنجليزية عن يومك أو عن الحلقة/النص الذي قرأته اليوم، ثم افحصها أو انسخها للتصحيح العميق.</p>
+      <textarea id="writingArea" placeholder="Write your paragraph in English here..."></textarea>
+      <div class="btn-group">
+        <button class="primary" onclick="checkWriting()">✅ فحص مبدئي</button>
+        <button onclick="copyForAI()">📋 نسخ للتصحيح العميق في المحادثة</button>
+      </div>
+      <div id="writingFeedback" class="feedback-box"></div>
+    </div>
+  </div>
+
+  <!-- التبويب 5: السجل -->
+  <div id="log" class="tab-content">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0">📊 سجل الأيام والساعات المحفوظة</h3>
+        <button class="danger" onclick="clearAllData()">مسح السجل</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>التاريخ</th><th>المهارة</th><th>الوقت المحسوب</th><th>المستوى</th></tr>
+        </thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LEVELS = [
+    { name: "A1", next: "A2", min: 0, max: 100, phase: "المرحلة 1" },
+    { name: "A2", next: "B1", min: 100, max: 250, phase: "المرحلة 1" },
+    { name: "B1", next: "B2", min: 250, max: 450, phase: "المرحلة 2" },
+    { name: "B2", next: "C1", min: 450, max: 700, phase: "المرحلة 2" }
+  ];
+
+  const PROMPTS = [
+    "What did you listen to or read today? Tell me 2 simple sentences about it.",
+    "Tell me about your morning routine today.",
+    "What is one new English word you learned this week?",
+    "Describe the place where you are studying right now."
+  ];
+
+  let state = JSON.parse(localStorage.getItem("englishHubFinal")) || {
+    totalMinutes: 0,
+    dailyMinutes: 60,
+    logs: []
+  };
+
+  let timerInterval = null;
+  let elapsedSeconds = 0;
+
+  function getLevelInfo(totalHours) {
+    for (let lvl of LEVELS) { if (totalHours < lvl.max) return lvl; }
+    return LEVELS[LEVELS.length - 1];
+  }
+
+  function getSplit(mins) {
+    const input = Math.round(mins * 0.8);
+    const output = mins - input;
+    return {
+      listen: Math.round(input / 2),
+      read: input - Math.round(input / 2),
+      speak: Math.round(output / 2),
+      write: output - Math.round(output / 2)
+    };
+  }
+
+  function renderUI() {
+    const totalHours = state.totalMinutes / 60;
+    const lvl = getLevelInfo(totalHours);
+    document.getElementById("totalHours").innerText = totalHours.toFixed(1);
+    document.getElementById("overallProgress").style.width = Math.min(100, (totalHours / 700) * 100) + "%";
+    document.getElementById("currentLevelBadge").innerText = `المستوى: ${lvl.name} (${lvl.phase})`;
+    document.getElementById("lvlRange").innerText = `${lvl.name} → ${lvl.next}`;
+    document.getElementById("lvlHours").innerText = Math.max(0, totalHours - lvl.min).toFixed(1);
+    document.getElementById("lvlTarget").innerText = lvl.max - lvl.min;
+    document.getElementById("lvlProgress").style.width = Math.min(100, ((totalHours - lvl.min) / (lvl.max - lvl.min)) * 100) + "%";
+
+    const sp = getSplit(state.dailyMinutes);
+    document.getElementById("btn60").classList.toggle("active", state.dailyMinutes === 60);
+    document.getElementById("btn90").classList.toggle("active", state.dailyMinutes === 90);
+    document.getElementById("btn120").classList.toggle("active", state.dailyMinutes === 120);
+    document.getElementById("splitMini").innerText = `استماع ${sp.listen}د | قراءة ${sp.read}د | محادثة ${sp.speak}د | كتابة ${sp.write}د`;
+    document.getElementById("listenTargetMins").innerText = sp.listen;
+    document.getElementById("readTargetMins").innerText = sp.read;
+    document.getElementById("speakTargetMins").innerText = sp.speak;
+    document.getElementById("writeTargetMins").innerText = sp.write;
+    renderLogs();
+  }
+
+  function selectDailyTime(mins) { state.dailyMinutes = mins; saveState(); renderUI(); }
+
+  function markTaskDone(type) {
+    const sp = getSplit(state.dailyMinutes);
+    const names = { listen: "استماع", read: "قراءة", speak: "محادثة", write: "كتابة" };
+    const mins = sp[type];
+    const today = new Date().toLocaleDateString("ar-SA", { year: 'numeric', month: '2-digit', day: '2-digit' });
+    const lvl = getLevelInfo(state.totalMinutes / 60).name;
+
+    state.totalMinutes += mins;
+    state.logs.unshift({ date: today, skill: names[type], mins, level: lvl });
+    saveState(); renderUI();
+    alert(`ممتاز! تم إضافة ${mins} دقيقة (${names[type]}) إلى رصيدك بتاريخ ${today}.`);
+  }
+
+  function renderLogs() {
+    const tbody = document.getElementById("logTableBody");
+    if (!state.logs.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted)">لا توجد جلسات محفوظة بعد.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = state.logs.map(l => `
+      <tr><td>${l.date}</td><td>${l.skill}</td><td><strong>${l.mins} د</strong></td><td>${l.level}</td></tr>
+    `).join("");
+  }
+
+  function saveState() { localStorage.setItem("englishHubFinal", JSON.stringify(state)); }
+  function clearAllData() {
+    if (confirm("هل أنت متأكد من مسح السجل والبدء من الصفر؟")) {
+      state = { totalMinutes: 0, dailyMinutes: 60, logs: [] };
+      saveState(); renderUI();
+    }
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById("timerBtn");
+    if (timerInterval) {
+      clearInterval(timerInterval); timerInterval = null; btn.innerText = "▶ استكمال";
+    } else {
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+        const s = String(elapsedSeconds % 60).padStart(2, '0');
+        document.getElementById("timerDisplay").innerText = `${m}:${s}`;
+      }, 1000);
+      btn.innerText = "⏸ إيقاف";
+    }
+  }
+  function resetTimer() {
+    clearInterval(timerInterval); timerInterval = null; elapsedSeconds = 0;
+    document.getElementById("timerDisplay").innerText = "00:00";
+    document.getElementById("timerBtn").innerText = "▶ بدء";
+  }
+
+  function nextPrompt() {
+    const q = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+    document.getElementById("partnerQuestion").innerText = q;
+    speakText(q);
+  }
+  function speakText(text) {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.85;
+      speechSynthesis.speak(u);
+    }
+  }
+  function startListening() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert("استخدم متصفح Chrome أو Edge لتفعيل المايكروفون.");
+    const rec = new SR();
+    rec.lang = 'en-US';
+    const btn = document.getElementById("listenBtn");
+    btn.innerText = "🔴 جاري الاستماع...";
+    rec.start();
+    rec.onresult = (e) => {
+      const txt = e.results[0][0].transcript;
+      document.getElementById("speechTranscript").value = txt;
+      const box = document.getElementById("partnerReply");
+      box.style.display = "block";
+      box.innerHTML = `<strong>رد الشريك:</strong> Great job! You said: "${txt}". Try to add one more sentence.`;
+      speakText("Great job! Try to add one more sentence.");
+      btn.innerText = "🎤 اضغط وتكلم بالإنجليزية";
+    };
+    rec.onerror = () => { btn.innerText = "🎤 اضغط وتكلم بالإنجليزية"; };
+  }
+
+  function checkWriting() {
+    const text = document.getElementById("writingArea").value.trim();
+    const box = document.getElementById("writingFeedback");
+    box.style.display = "block";
+    if (!text) return box.innerHTML = "اكتب جملة واحدة على الأقل أولاً.";
+    const words = text.split(/\s+/).length;
+    const issues = [];
+    if (text[0] !== text[0].toUpperCase()) issues.push("• ابدأ الجملة الأولى بحرف كبير.");
+    if (!/[.!?]$/.test(text)) issues.push("• ضع نقطة (.) في نهاية الفقرة.");
+    if (/\bi\b/.test(text)) issues.push("• الضمير <strong>i</strong> يُكتب دائماً <strong>I</strong>.");
+    box.innerHTML = `<strong>عدد الكلمات:</strong> ${words} كلمة.<br>` +
+      (issues.length ? issues.join("<br>") : "✅ القواعد الشكلية ممتازة!");
+  }
+
+  function copyForAI() {
+    const text = document.getElementById("writingArea").value.trim();
+    if (!text) return alert("اكتب نصاً أولاً.");
+    const prompt = `Correct this English text for an ${getLevelInfo(state.totalMinutes / 60).name} learner and explain mistakes simply in Arabic:\n\n${text}`;
+    navigator.clipboard.writeText(prompt);
+    alert("تم النسخ! الصقه هنا لأصححه لك بالتفصيل.");
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".tabs button").forEach(el => el.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  renderUI();
+</script>
+</body>
+</html>
