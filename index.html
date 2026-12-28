@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصتي لإتقان الإنجليزية | A1 → C1</title>
+  <link rel="manifest" href="manifest.json">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg: #121417;
@@ -29,6 +32,9 @@
       background: rgba(76,140,124,0.2); color: #7cd4be;
       padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
       border: 1px solid var(--accent);
+    }
+    .sync-status {
+      font-size: 0.8rem; color: #7cd4be; display: inline-flex; align-items: center; gap: 5px;
     }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .card {
@@ -81,7 +87,10 @@
       <h1>◆ منصتي لإتقان الإنجليزية (A1 → C1)</h1>
       <div style="color:var(--muted); font-size:0.85rem;">قاعدة 80% مدخلات (استماع + قراءة) | 20% مخرجات (محادثة + كتابة)</div>
     </div>
-    <div class="badge" id="currentLevelBadge">المستوى: A1 (المرحلة 1)</div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+      <div class="badge" id="currentLevelBadge">المستوى: A1 (المرحلة 1)</div>
+      <div class="sync-status" id="syncStatus">🟡 جاري الاتصال بالسحابة...</div>
+    </div>
   </header>
 
   <!-- الإحصائيات -->
@@ -259,6 +268,21 @@
 </div>
 
 <script>
+  // ====== إعدادات Firebase الخاصة بك ======
+  const firebaseConfig = {
+    apiKey: "AIzaSyCV7pnXga_bcE3v7_Cm2uk-fsApIHsb_vc",
+    authDomain: "english-hub-1.firebaseapp.com",
+    databaseURL: "https://english-hub-1-default-rtdb.firebaseio.com",
+    projectId: "english-hub-1",
+    storageBucket: "english-hub-1.firebasestorage.app",
+    messagingSenderId: "22673654128",
+    appId: "1:22673654128:web:0d1bc48f809d184d9d0fb5",
+    measurementId: "G-C2HLLFM250"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const dbRef = firebase.database().ref("englishHubUser");
+
   const LEVELS = [
     { name: "A1", next: "A2", min: 0, max: 100, phase: "المرحلة 1" },
     { name: "A2", next: "B1", min: 100, max: 250, phase: "المرحلة 1" },
@@ -278,6 +302,29 @@
     dailyMinutes: 60,
     logs: []
   };
+
+  // المزامنة اللحظية مع السحابة
+  dbRef.on("value", (snapshot) => {
+    const cloudData = snapshot.val();
+    const statusEl = document.getElementById("syncStatus");
+    if (cloudData) {
+      state = cloudData;
+      if (!state.logs) state.logs = [];
+      localStorage.setItem("englishHubFinal", JSON.stringify(state));
+      renderUI();
+    }
+    statusEl.innerText = "🟢 متصل ومتزامن سحابياً";
+    statusEl.style.color = "#7cd4be";
+  }, (err) => {
+    const statusEl = document.getElementById("syncStatus");
+    statusEl.innerText = "🔴 غير متصل (حفظ محلي فقط)";
+    statusEl.style.color = "#ff8b88";
+  });
+
+  function saveState() {
+    localStorage.setItem("englishHubFinal", JSON.stringify(state));
+    dbRef.set(state);
+  }
 
   let timerInterval = null;
   let elapsedSeconds = 0;
@@ -299,7 +346,7 @@
   }
 
   function renderUI() {
-    const totalHours = state.totalMinutes / 60;
+    const totalHours = (state.totalMinutes || 0) / 60;
     const lvl = getLevelInfo(totalHours);
     document.getElementById("totalHours").innerText = totalHours.toFixed(1);
     document.getElementById("overallProgress").style.width = Math.min(100, (totalHours / 700) * 100) + "%";
@@ -309,7 +356,7 @@
     document.getElementById("lvlTarget").innerText = lvl.max - lvl.min;
     document.getElementById("lvlProgress").style.width = Math.min(100, ((totalHours - lvl.min) / (lvl.max - lvl.min)) * 100) + "%";
 
-    const sp = getSplit(state.dailyMinutes);
+    const sp = getSplit(state.dailyMinutes || 60);
     document.getElementById("btn60").classList.toggle("active", state.dailyMinutes === 60);
     document.getElementById("btn90").classList.toggle("active", state.dailyMinutes === 90);
     document.getElementById("btn120").classList.toggle("active", state.dailyMinutes === 120);
@@ -324,21 +371,22 @@
   function selectDailyTime(mins) { state.dailyMinutes = mins; saveState(); renderUI(); }
 
   function markTaskDone(type) {
-    const sp = getSplit(state.dailyMinutes);
+    const sp = getSplit(state.dailyMinutes || 60);
     const names = { listen: "استماع", read: "قراءة", speak: "محادثة", write: "كتابة" };
     const mins = sp[type];
     const today = new Date().toLocaleDateString("ar-SA", { year: 'numeric', month: '2-digit', day: '2-digit' });
-    const lvl = getLevelInfo(state.totalMinutes / 60).name;
+    const lvl = getLevelInfo((state.totalMinutes || 0) / 60).name;
 
-    state.totalMinutes += mins;
+    state.totalMinutes = (state.totalMinutes || 0) + mins;
+    if (!state.logs) state.logs = [];
     state.logs.unshift({ date: today, skill: names[type], mins, level: lvl });
     saveState(); renderUI();
-    alert(`ممتاز! تم إضافة ${mins} دقيقة (${names[type]}) إلى رصيدك بتاريخ ${today}.`);
+    alert(`ممتاز! تم إضافة ${mins} دقيقة (${names[type]}) وحفظها سحابياً بتاريخ ${today}.`);
   }
 
   function renderLogs() {
     const tbody = document.getElementById("logTableBody");
-    if (!state.logs.length) {
+    if (!state.logs || !state.logs.length) {
       tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted)">لا توجد جلسات محفوظة بعد.</td></tr>`;
       return;
     }
@@ -347,9 +395,8 @@
     `).join("");
   }
 
-  function saveState() { localStorage.setItem("englishHubFinal", JSON.stringify(state)); }
   function clearAllData() {
-    if (confirm("هل أنت متأكد من مسح السجل والبدء من الصفر؟")) {
+    if (confirm("هل أنت متأكد من مسح السجل من الجوال واللابتوب والعودة إلى الصفر؟")) {
       state = { totalMinutes: 0, dailyMinutes: 60, logs: [] };
       saveState(); renderUI();
     }
@@ -425,7 +472,7 @@
   function copyForAI() {
     const text = document.getElementById("writingArea").value.trim();
     if (!text) return alert("اكتب نصاً أولاً.");
-    const prompt = `Correct this English text for an ${getLevelInfo(state.totalMinutes / 60).name} learner and explain mistakes simply in Arabic:\n\n${text}`;
+    const prompt = `Correct this English text for an ${getLevelInfo((state.totalMinutes || 0) / 60).name} learner and explain mistakes simply in Arabic:\n\n${text}`;
     navigator.clipboard.writeText(prompt);
     alert("تم النسخ! الصقه هنا لأصححه لك بالتفصيل.");
   }
@@ -436,6 +483,11 @@
     document.getElementById(id).classList.add("active");
     btn.classList.add("active");
   }
+
+  renderUI();
+</script>
+</body>
+</html>
 
   renderUI();
 </script>
