@@ -147,7 +147,7 @@
     }
     .source-card h4 { margin: 0; color: #7cd4be; font-size: 0.88rem; }
     .source-card p { margin: 0; color: var(--muted); font-size: 0.74rem; line-height: 1.4; }
-    .source-card .btn-link { width: 100%; padding: 6px 8px; font-size: 0.78rem; }
+    .source-card .btn-link, .source-card button { width: 100%; padding: 6px 8px; font-size: 0.78rem; }
 
     textarea {
       width: 100%;
@@ -173,7 +173,6 @@
       display: none;
     }
     .feedback-box.warn { border-right-color: var(--warn); }
-    .feedback-box.err { border-right-color: var(--danger); }
     .en-text {
       direction: ltr;
       text-align: left;
@@ -340,32 +339,24 @@
         <h3>🎙️ المحادثة: <span id="speakTargetMins">6</span> د</h3>
         <button class="primary" onclick="markTaskDone('speak')">✅ أنهيت المحادثة</button>
       </div>
+      <p style="color:var(--muted); font-size:0.78rem; margin:4px 0 10px;">
+        اضغط على الزر لنسخ أمر الجلسة المناسب لمستواك تلقائياً، ثم افتح المحادثة الصوتية وتكلم كأنك مع شخص حقيقي.
+      </p>
 
-      <div class="feedback-box" style="display:block; margin-top:8px;">
-        <strong style="font-size:0.8rem;">سؤال الشريك لك:</strong>
-        <div id="partnerQuestion" class="en-text">
-          What did you listen to or read today? Tell me 2 simple sentences about it.
+      <div class="source-grid">
+        <div class="source-card">
+          <h4>🤖 محادثة مع Gemini</h4>
+          <p>ينسخ لك أمر الجلسة حسب مستواك ويفتح Gemini فوراً.</p>
+          <button class="primary" onclick="openAIChat('gemini')">🗣️ نسخ وفتح Gemini</button>
         </div>
-        <div class="btn-group" style="margin-top:8px;">
-          <button onclick="speakText(document.getElementById('partnerQuestion').innerText)">🔊 استمع للسؤال</button>
-          <button onclick="nextPrompt()">🔄 سؤال جديد</button>
-          <button onclick="toggleSampleSpeak()">💡 إجابة نموذجية</button>
+        <div class="source-card">
+          <h4>💬 محادثة مع ChatGPT</h4>
+          <p>ينسخ لك أمر الجلسة حسب مستواك ويفتح ChatGPT فوراً.</p>
+          <button onclick="openAIChat('chatgpt')">🗣️ نسخ وفتح ChatGPT</button>
         </div>
-        <div id="sampleSpeakBox" class="feedback-box warn" style="margin-top:8px;"></div>
       </div>
 
-      <div class="btn-group">
-        <button class="primary" style="flex:1;" onclick="startListening()" id="listenBtn">🎤 اضغط وتكلم</button>
-        <button style="flex:1;" onclick="focusMicKeyboard()">⌨️ إملاء من الكيبورد</button>
-      </div>
-      <div id="micStatus" class="feedback-box warn" style="font-size:0.78rem;"></div>
-
-      <textarea id="speechTranscript" placeholder="سيظهر كلامك هنا بالإنجليزية (أو اضغط في المربع واستخدم مايكروفون الكيبورد)..."></textarea>
-      <div class="btn-group">
-        <button onclick="analyzeSpeech()">✅ فحص وتحسين كلامي</button>
-        <button onclick="copySpeechForAI()">📋 نسخ للتصحيح العميق</button>
-      </div>
-      <div id="partnerReply" class="feedback-box"></div>
+      <div id="aiPromptNotice" class="feedback-box" style="margin-top:10px;"></div>
     </div>
   </div>
 
@@ -396,7 +387,6 @@
       <div id="writingFeedback" class="feedback-box"></div>
     </div>
 
-    <!-- أرشيف الكتابات لمتابعة التطور -->
     <div class="card">
       <div class="section-head">
         <h3>📚 أرشيف كتاباتي (<span id="archiveCount">0</span>)</h3>
@@ -486,25 +476,6 @@
     { name: "B2", next: "C1", min: 450, max: 700, phase: "المرحلة 2" }
   ];
 
-  const SPEAK_PROMPTS = [
-    {
-      q: "What did you listen to or read today? Tell me 2 simple sentences about it.",
-      sample: "Today, I listened to a short English podcast about healthy food. It was easy and I learned three new words."
-    },
-    {
-      q: "Tell me about your morning routine today.",
-      sample: "I usually wake up early and drink a cup of coffee. After that, I study English for thirty minutes."
-    },
-    {
-      q: "What is one new English word you learned this week?",
-      sample: "This week, I learned the word 'improve'. It means to become better at something."
-    },
-    {
-      q: "Describe the place where you are studying right now.",
-      sample: "I am studying in a quiet room. There is a desk, a laptop, and a notebook in front of me."
-    }
-  ];
-
   const WRITE_PROMPTS = [
     {
       q: "Write 3 to 5 sentences about your morning routine.",
@@ -520,7 +491,6 @@
     }
   ];
 
-  let currentSpeakIdx = 0;
   let currentWriteIdx = 0;
 
   let state = JSON.parse(localStorage.getItem("englishHubFinal")) || {
@@ -699,7 +669,7 @@
       listEl.innerHTML = "لا توجد كتابات محفوظة بعد. اضغط «فحص وتحسين + حفظ» لحفظ أول فقرة لك.";
       return;
     }
-    listEl.innerHTML = writings.map((w, idx) => `
+    listEl.innerHTML = writings.map(w => `
       <div class="archive-item">
         <div class="archive-meta">
           <span>📅 ${w.date} | المستوى: <strong>${w.level}</strong></span>
@@ -720,11 +690,29 @@
     }
   }
 
+  // === المحادثة عبر Gemini أو ChatGPT ===
+  function openAIChat(provider) {
+    const lvl = getLevelInfo((state.totalMinutes || 0) / 60).name;
+    const prompt = `Let's have a simple, natural English conversation at ${lvl} level. Ask me one short question at a time, wait for my reply, and gently correct any mistakes briefly in Arabic before continuing.`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(prompt).catch(() => {});
+    }
+
+    const notice = document.getElementById("aiPromptNotice");
+    notice.style.display = "block";
+    notice.innerHTML = `✅ تم نسخ أمر الجلسة لمستوى <strong>${lvl}</strong>!<br>الصقه في المحادثة الصوتية وابدأ الكلام فوراً.<div class="en-text" style="font-size:0.8rem;">${prompt}</div>`;
+
+    const url = provider === 'gemini' ? 'https://gemini.google.com/' : 'https://chatgpt.com/';
+    window.location.href = url;
+  }
+
+  // === الكتابة والقراءة الصوتية ===
   function autoCorrectText(raw) {
     let corrected = raw.trim();
     const notes = [];
 
-    if (!corrected) return { corrected: "", notes: ["اكتب أو انطق جملة واحدة على الأقل أولاً."], words: 0 };
+    if (!corrected) return { corrected: "", notes: ["اكتب جملة واحدة على الأقل أولاً."], words: 0 };
 
     const rules = [
       { re: /\bi\b/g, rep: "I", msg: "الضمير (I) يُكتب دائماً بحرف كبير." },
@@ -762,25 +750,6 @@
     return { corrected, notes, words };
   }
 
-  function nextPrompt() {
-    currentSpeakIdx = (currentSpeakIdx + 1) % SPEAK_PROMPTS.length;
-    const item = SPEAK_PROMPTS[currentSpeakIdx];
-    document.getElementById("partnerQuestion").innerText = item.q;
-    document.getElementById("sampleSpeakBox").style.display = "none";
-    speakText(item.q);
-  }
-  function toggleSampleSpeak() {
-    const box = document.getElementById("sampleSpeakBox");
-    if (box.style.display === "block") {
-      box.style.display = "none";
-      return;
-    }
-    const sample = SPEAK_PROMPTS[currentSpeakIdx].sample;
-    box.style.display = "block";
-    box.innerHTML = `<strong>إجابة نموذجية مقترحة:</strong>
-      <div class="en-text">${sample}</div>
-      <div class="btn-group"><button onclick="speakText(\`${sample.replace(/'/g, "\\'")}\`)">🔊 استمع للإجابة</button></div>`;
-  }
   function speakText(text) {
     if (!text || !text.trim()) return alert("اكتب نصاً أولاً للاستماع إليه.");
     if ('speechSynthesis' in window) {
@@ -792,82 +761,13 @@
       alert("المتصفح الحالي لا يدعم قراءة النص صوتياً.");
     }
   }
-  function focusMicKeyboard() {
-    const area = document.getElementById("speechTranscript");
-    area.focus();
-    const micBox = document.getElementById("micStatus");
-    micBox.style.display = "block";
-    micBox.innerText = "اضغط على أيقونة المايكروفون الموجودة في لوحة مفاتيح الجوال (الكيبورد) وتكلم بالإنجليزية مباشرة، ثم اضغط «فحص وتحسين كلامي».";
-  }
-  function startListening() {
-    const micBox = document.getElementById("micStatus");
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      micBox.style.display = "block";
-      micBox.innerHTML = "⚠️ تطبيق الأندرويد الحالي لا يدعم التسجيل المباشر من هذا الزر. اضغط <strong>«⌨️ إملاء من الكيبورد»</strong> واستخدم مايكروفون لوحة مفاتيح الجوال — يعمل 100% داخل التطبيق.";
-      return;
-    }
-    try {
-      const rec = new SR();
-      rec.lang = 'en-US';
-      const btn = document.getElementById("listenBtn");
-      btn.innerText = "🔴 جاري الاستماع...";
-      micBox.style.display = "block";
-      micBox.innerText = "تحدث الآن بالإنجليزية...";
-      rec.start();
-      rec.onresult = (e) => {
-        const txt = e.results[0][0].transcript;
-        document.getElementById("speechTranscript").value = txt;
-        btn.innerText = "🎤 اضغط وتكلم";
-        micBox.style.display = "none";
-        analyzeSpeech();
-      };
-      rec.onerror = (err) => {
-        btn.innerText = "🎤 اضغط وتكلم";
-        micBox.style.display = "block";
-        micBox.innerHTML = `⚠️ تعذر تشغيل المايكروفون (${err.error}). استخدم زر <strong>«⌨️ إملاء من الكيبورد»</strong> كبديل مضمون.`;
-      };
-      rec.onend = () => {
-        btn.innerText = "🎤 اضغط وتكلم";
-      };
-    } catch (e) {
-      micBox.style.display = "block";
-      micBox.innerHTML = "⚠️ تعذر الوصول للمايكروفون. استخدم زر <strong>«⌨️ إملاء من الكيبورد»</strong>.";
-    }
-  }
-  function analyzeSpeech() {
-    const raw = document.getElementById("speechTranscript").value;
-    const res = autoCorrectText(raw);
-    const box = document.getElementById("partnerReply");
-    box.style.display = "block";
-    if (!res.words) {
-      box.innerHTML = res.notes[0];
-      return;
-    }
-    const tip = res.notes.length
-      ? `<div style="margin-top:6px;"><strong>ملاحظات للتطوير:</strong><br>${res.notes.join("<br>")}</div>`
-      : `<div style="margin-top:6px; color:#7cd4be;">✅ جملتك سليمة وواضحة! حاول إضافة جملة ثانية لتطويل المحادثة.</div>`;
-
-    box.innerHTML = `<strong>الصياغة المصححة المقترحة (${res.words} كلمة):</strong>
-      <div class="en-text">${res.corrected}</div>
-      <div class="btn-group"><button onclick="speakText(\`${res.corrected.replace(/'/g, "\\'")}\`)">🔊 اسمعها بالنطق الصحيح</button></div>
-      ${tip}`;
-    speakText(res.corrected);
-  }
-  function copySpeechForAI() {
-    const text = document.getElementById("speechTranscript").value.trim();
-    if (!text) return alert("تحدث أو اكتب إجابتك أولاً.");
-    const q = SPEAK_PROMPTS[currentSpeakIdx].q;
-    const prompt = `Correct my spoken English answer to this question and suggest a more natural reply (explain simply in Arabic).\nQuestion: ${q}\nMy answer: ${text}`;
-    navigator.clipboard.writeText(prompt);
-    alert("تم النسخ! الصقه في المحادثة لأعطيك تصحيحاً وتطويراً مفصلاً.");
-  }
 
   function nextWritingPrompt() {
     currentWriteIdx = (currentWriteIdx + 1) % WRITE_PROMPTS.length;
     document.getElementById("writingPromptText").innerText = WRITE_PROMPTS[currentWriteIdx].q;
     document.getElementById("sampleWritingBox").style.display = "none";
   }
+
   function toggleSampleWriting() {
     const box = document.getElementById("sampleWritingBox");
     if (box.style.display === "block") {
@@ -879,6 +779,7 @@
     box.innerHTML = `<strong>نموذج كتابة مقترح لتقارن به:</strong>
       <div class="en-text">${sample}</div>`;
   }
+
   function checkAndSaveWriting() {
     const raw = document.getElementById("writingArea").value;
     const res = autoCorrectText(raw);
@@ -899,7 +800,6 @@
         <button onclick="speakText(\`${res.corrected.replace(/'/g, "\\'")}\`)">🔊 استمع للنسخة المحسّنة</button>
       </div>`;
 
-    // حفظ الفقرة في الأرشيف السحابي لمتابعة التطور
     const today = new Date().toLocaleDateString("ar-SA", { year: 'numeric', month: '2-digit', day: '2-digit' });
     const lvl = getLevelInfo((state.totalMinutes || 0) / 60).name;
     if (!state.writings) state.writings = [];
@@ -913,6 +813,7 @@
     saveState();
     renderWritingArchive();
   }
+
   function copyForAI() {
     const text = document.getElementById("writingArea").value.trim();
     if (!text) return alert("اكتب نصاً أولاً.");
@@ -931,7 +832,6 @@
 
   renderUI();
 
-  // إلغاء أي Service Worker قديم لضمان تحديث فوري دائماً
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
       for (let r of regs) r.unregister();
