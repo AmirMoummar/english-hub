@@ -1,61 +1,225 @@
-// theme.js: مظهر جديد (لكل مهارة لون + خط الرحلة A1 → C1)
+// theme.js: تصميم احترافي عصري لتطبيق English Hub
 (() => {
-  const font = document.createElement("link");
-  font.rel = "stylesheet";
-  font.href = "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;500;700&display=swap";
-  document.head.append(font);
+  const css = `
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
-  document.head.insertAdjacentHTML("beforeend", `<style>
-  :root{--bg:#f3f5fb;--card:#fff;--card-hover:#eef0f8;--text:#1c2340;--muted:#626a85;--border:#dfe3f0;--accent:#0b7f79;--soft:#f7f8fd}
-  @media (prefers-color-scheme:dark){:root{--bg:#12162b;--card:#1b2140;--card-hover:#262d52;--text:#eef0fa;--muted:#a3a9c6;--border:#2e365f;--soft:#161b36}}
-  body[data-tab=reading]{--accent:#a86800}
-  body[data-tab=speaking]{--accent:#c94a3d}
-  body[data-tab=writing]{--accent:#6b4fd8}
-  body[data-tab=log]{--accent:#2863c4}
-  *{font-family:"Readex Pro",system-ui,sans-serif}
-  header{background:var(--accent);color:#fff;border:0;border-radius:6px 6px 28px 28px;padding:18px;transition:background .3s}
-  header .sub-rule,header .sync-status{color:#fff!important}
-  header h1{font-size:1.15rem}
-  .badge{background:#fff;color:#1c2340;border:0}
-  .timer-bar{border-radius:40px;padding:8px 16px}
-  .timer-display,.source-card h4,.sync-status{color:var(--accent)}
-  .card,.mini-stat-box{border-radius:20px;border:0;box-shadow:0 2px 0 var(--border)}
-  .card .section-head h3{font-size:1.15rem;font-weight:700}
-  .source-card,.feedback-box,.archive-item{background:var(--soft);border-radius:14px}
-  .source-card{border-top:4px solid var(--accent)}
-  .en-text,textarea{background:var(--card);color:var(--text);border-radius:12px}
-  button,.btn-link{border-radius:30px}
-  .progress-bar{background:var(--border);height:10px}
-  button.danger{color:#c9362c}
-  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  .bottom-nav{background:var(--card);border-color:var(--border)}
-  .bottom-nav button.active{color:var(--accent)}
-  .bottom-nav button.active .icon{background:var(--accent);border-radius:20px;padding:4px 14px}
-  #journey{display:flex;margin:0 6px 14px;direction:ltr}
-  #journey div{flex:1;text-align:center;font-size:.75rem;color:var(--muted);position:relative;padding-top:24px}
-  #journey div:before{content:"";position:absolute;top:8px;left:-50%;width:100%;height:4px;background:var(--border)}
-  #journey div:first-child:before{display:none}
-  #journey div:after{content:"";position:absolute;top:2px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--border);box-sizing:border-box}
-  #journey .done:before,#journey .now:before{background:var(--accent)}
-  #journey .done:after{background:var(--accent);border-color:var(--accent)}
-  #journey .now:after{border:5px solid var(--accent);transform:scale(1.3)}
-  #journey .now{color:var(--text);font-weight:700}
-  </style>`);
+    :root {
+      --bg: #0f1318;           /* خلفية داكنة هادئة */
+      --card: #171c23;         /* لون البطاقات */
+      --card-elevated: #1e252e;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e8edf2;         /* أبيض ناعم غير مزعج */
+      --muted: #8b96a5;        /* رمادي للنصوص الثانوية */
+      --accent: #3b6f8c;       /* أزرق كاتم احترافي */
+      --accent-hover: #4a85a6;
+      --accent-soft: rgba(59, 111, 140, 0.16);
+      --success: #4a6e59;      /* زيتي كاتم للإنجاز */
+      --success-text: #a9d1b9;
+      --danger: #9e4747;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
 
-  document.querySelector("header").insertAdjacentHTML("afterend", `<div id="journey" aria-label="رحلة المستويات"></div>`);
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  function drawJourney() {
-    const now = getLevelInfo((state.totalMinutes || 0) / 60).name;
-    const all = ["A1", "A2", "B1", "B2", "C1"];
-    const at = (state.totalMinutes || 0) / 60 >= 700 ? 4 : all.indexOf(now);
-    document.getElementById("journey").innerHTML = all.map((l, i) =>
-      `<div class="${i < at ? "done" : i === at ? "now" : ""}">${l}</div>`).join("");
-  }
+    body {
+      background: var(--bg) !important;
+      color: var(--text) !important;
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif !important;
+      margin: 0;
+      padding: 14px 14px 86px 14px !important; /* مساحة لشريط التنقل السفلي */
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
 
-  const oldRender = window.renderUI;
-  window.renderUI = () => { oldRender(); drawJourney(); };
-  const oldSwitch = window.switchTab;
-  window.switchTab = (id, btn) => { document.body.dataset.tab = id; oldSwitch(id, btn); };
-  document.body.dataset.tab = "listening";
-  drawJourney();
+    /* العناوين */
+    h1, h2, h3, h4 {
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-top: 0;
+    }
+
+    header, .app-header {
+      padding: 6px 2px 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    /* البطاقات */
+    .card, .source-card {
+      background: var(--card) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius) !important;
+      padding: 16px !important;
+      margin-bottom: 14px !important;
+      box-shadow: var(--shadow) !important;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .source-card {
+      background: var(--card-elevated) !important;
+      box-shadow: none !important;
+    }
+
+    /* الأزرار */
+    button, .btn {
+      font-family: 'Cairo', 'Inter', sans-serif !important;
+      font-weight: 600 !important;
+      font-size: 0.88rem !important;
+      padding: 10px 16px !important;
+      border-radius: var(--radius-sm) !important;
+      border: 1px solid var(--border) !important;
+      background: var(--card-elevated) !important;
+      color: var(--text) !important;
+      cursor: pointer;
+      transition: all 0.16s ease !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.97) !important;
+    }
+
+    button.primary {
+      background: var(--accent) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #ffffff !important;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover) !important;
+    }
+
+    button:disabled {
+      opacity: 0.5 !important;
+      cursor: not-allowed;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* حقول الإدخال */
+    textarea, input[type="text"], input[type="password"], input[type="number"], select {
+      font-family: 'Cairo', 'Inter', sans-serif !important;
+      background: var(--bg) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: var(--radius-sm) !important;
+      padding: 11px 12px !important;
+      font-size: 0.92rem !important;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-soft) !important;
+    }
+
+    /* النصوص الإنجليزية */
+    .en-text {
+      font-family: 'Inter', 'Cairo', sans-serif !important;
+      direction: ltr;
+      text-align: left;
+      background: rgba(15, 19, 24, 0.7) !important;
+      border: 1px solid var(--border) !important;
+      border-radius: 12px !important;
+      padding: 10px 14px !important;
+      font-size: 0.94rem !important;
+      line-height: 1.55 !important;
+      color: #f0f4f8 !important;
+    }
+
+    /* شريط التنقل (Tabs) ليصبح شريطاً سفلياً مثل تطبيقات الجوال */
+    nav, .tabs, .tab-bar {
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 999 !important;
+      display: flex !important;
+      justify-content: space-around !important;
+      align-items: center !important;
+      background: rgba(23, 28, 35, 0.92) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border-top: 1px solid var(--border) !important;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom)) 6px !important;
+      margin: 0 !important;
+      gap: 4px !important;
+    }
+
+    nav button, .tabs button, .tab-bar button, .tab-btn {
+      flex: 1 !important;
+      padding: 8px 4px !important;
+      font-size: 0.76rem !important;
+      font-weight: 600 !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 10px !important;
+      color: var(--muted) !important;
+    }
+
+    nav button.active, .tabs button.active, .tab-bar button.active, .tab-btn.active {
+      background: var(--accent-soft) !important;
+      color: #dcebf5 !important;
+    }
+
+    /* شريط التقدم A1 - C1 */
+    .progress-bar, .level-bar {
+      height: 10px !important;
+      background: var(--bg) !important;
+      border-radius: 999px !important;
+      overflow: hidden !important;
+      border: 1px solid var(--border) !important;
+    }
+
+    .progress-fill, .level-fill {
+      background: linear-gradient(90deg, var(--accent), var(--success)) !important;
+      border-radius: 999px !important;
+      transition: width 0.5s ease !important;
+    }
+
+    /* صناديق الملاحظات */
+    #writingFeedback, .feedback-box {
+      background: var(--card-elevated) !important;
+      border: 1px solid var(--border) !important;
+      border-right: 4px solid var(--accent) !important;
+      border-radius: 12px !important;
+      padding: 12px 14px !important;
+      margin-top: 12px !important;
+      font-size: 0.88rem !important;
+    }
+
+    /* تحسين شريط التمرير */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 99px;
+    }
+  `;
+
+  const style = document.createElement("style");
+  style.id = "english-hub-pro-theme";
+  style.textContent = css;
+  document.head.appendChild(style);
 })();
