@@ -1,8 +1,27 @@
-// ai.js: طريقة سريعة ومضمونة (نسخ الأمر الجاهز + فتح Gemini أو ChatGPT بضغطة زر)
+// ai.js: طريقة سريعة ومضمونة + مواضيع محادثة يومية متجددة تلقائياً
 (() => {
   const $ = id => document.getElementById(id);
   const level = () => getLevelInfo((state.totalMinutes || 0) / 60).name;
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // قائمة مواضيع تتجدد تلقائياً كل يوم
+  const TOPICS = [
+    "your daily routine and morning habits",
+    "your favorite foods and cooking at home",
+    "a memorable trip or a place you want to visit",
+    "your studies, university life, and learning goals",
+    "your hobbies and what you do in your free time",
+    "shopping, clothes, and favorite stores",
+    "weather, seasons, and weekend plans",
+    "technology, apps, and how you use your phone",
+    "your family, friends, and favorite memories",
+    "sports, walking, and staying healthy",
+    "ordering food at a restaurant or cafe",
+    "a typical day at work or teaching"
+  ];
+
+  // يختار موضوع اليوم تلقائياً بناءً على التاريخ
+  const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+  let currentTopicIdx = dayIndex % TOPICS.length;
 
   async function copyAndOpen(promptText, target) {
     try {
@@ -30,19 +49,26 @@
     speakCard.insertAdjacentHTML("beforeend", `
       <div class="source-card" style="margin-top:10px;">
         <h4>جلسة محادثة سريعة (مستواك: <span id="aiLevelTag">${level()}</span>)</h4>
-        <p style="font-size:0.8rem; color:var(--muted); margin:6px 0 10px;">
-          اضغط على أحد الزرين لنسخ أمر الجلسة تلقائياً ثم افتح المحادثة واعمل لصق.
+        <p style="font-size:0.82rem; color:var(--text); margin:6px 0 8px;">
+          📌 موضوع اليوم: <strong id="todayTopicLabel" style="color:var(--accent);">${TOPICS[currentTopicIdx]}</strong>
         </p>
         <div class="btn-group">
           <button class="primary" id="openSpeakGemini">🤖 نسخ وفتح Gemini</button>
           <button id="openSpeakGPT">💬 نسخ وفتح ChatGPT</button>
+          <button id="nextTopicBtn">🔄 تغيير الموضوع</button>
         </div>
         <div id="speakCopyDone" style="font-size:0.78rem; color:var(--accent); margin-top:8px;"></div>
       </div>
     `);
 
     const getSpeakPrompt = () =>
-      `Act as a friendly English conversation partner for a ${level()} learner. Ask me one short question at a time. Wait for my reply. If I make a mistake, first give one brief correction in Arabic starting with "تصحيح:", then continue in simple English.`;
+      `Act as a friendly English conversation partner for a ${level()} learner. Today's topic is: ${TOPICS[currentTopicIdx]}. Ask me one short question at a time about this topic. Wait for my reply. If I make a mistake, first give one brief correction in Arabic starting with "تصحيح:", then continue in simple English.`;
+
+    $("nextTopicBtn").onclick = () => {
+      currentTopicIdx = (currentTopicIdx + 1) % TOPICS.length;
+      $("todayTopicLabel").textContent = TOPICS[currentTopicIdx];
+      $("speakCopyDone").textContent = "";
+    };
 
     $("openSpeakGemini").onclick = () => {
       copyAndOpen(getSpeakPrompt(), "gemini");
