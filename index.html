@@ -221,40 +221,6 @@
       color: #7cd4be;
       font-weight: 700;
     }
-
-    /* عارض المواقع الداخلي مع زر الرجوع */
-    #browserModal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 2000;
-      flex-direction: column;
-    }
-    #browserModal.open { display: flex; }
-    .browser-bar {
-      height: 52px;
-      background: #14181e;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 10px;
-      gap: 8px;
-    }
-    .browser-bar span {
-      font-size: 0.85rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #browserFrame {
-      flex: 1;
-      width: 100%;
-      border: none;
-      background: #fff;
-    }
   </style>
 </head>
 <body>
@@ -282,74 +248,74 @@
   </div>
 
   <!-- التبويب 1: الاستماع -->
-<div id="listening" class="tab-content active">
-  <div class="card">
-    <div class="section-head">
-      <h3>🎧 الاستماع: <span id="listenTargetMins">24</span> د</h3>
-      <button class="primary" onclick="markTaskDone('listen')">✅ أنهيت الاستماع</button>
-    </div>
-    <p style="color:var(--muted); font-size:0.78rem; margin:4px 0 8px;">
-      قاعدة <strong>الفهم 30%–50%</strong>؛ لا تتوقف لترجمة كل كلمة.
-    </p>
-    <div class="source-grid">
-      <div class="source-card">
-        <h4>Spotlight English</h4>
-        <p>الأفضل لمستوى A1–A2. نطق بطيء وواضح، 15 دقيقة مع نص.</p>
-        <a class="btn-link primary" href="https://spotlightenglish.com/" onclick="return openExternal(this.href)">🔗 فتح</a>
+  <div id="listening" class="tab-content active">
+    <div class="card">
+      <div class="section-head">
+        <h3>🎧 الاستماع: <span id="listenTargetMins">24</span> د</h3>
+        <button class="primary" onclick="markTaskDone('listen')">✅ أنهيت الاستماع</button>
       </div>
-      <div class="source-card">
-        <h4>BBC Learning English</h4>
-        <p>ممتاز للتدرج من A2 إلى B1 عبر سلاسل منظمة وحلقات قصيرة.</p>
-        <a class="btn-link" href="https://www.bbc.co.uk/learningenglish/english/features/6-minute-english" onclick="return openExternal(this.href)">🔗 فتح</a>
-      </div>
-      <div class="source-card">
-        <h4>ELLLO Library</h4>
-        <p>محادثات حقيقية مصنفة من A1 إلى C1 مع نصوص.</p>
-        <a class="btn-link" href="https://elllo.org/english/index.htm" onclick="return openExternal(this.href)">🔗 فتح</a>
-      </div>
-      <div class="source-card">
-        <h4>بودكاست دليلك</h4>
-        <p>مصدرك السابق للاستماع اليومي وبناء عادة السمع.</p>
-        <a class="btn-link" href="https://dalilk.com/" onclick="return openExternal(this.href)">🔗 فتح</a>
+      <p style="color:var(--muted); font-size:0.78rem; margin:4px 0 8px;">
+        قاعدة <strong>الفهم 30%–50%</strong>؛ لا تتوقف لترجمة كل كلمة.
+      </p>
+      <div class="source-grid">
+        <div class="source-card">
+          <h4>Spotlight English</h4>
+          <p>الأفضل لمستوى A1–A2. نطق بطيء وواضح، 15 دقيقة مع نص.</p>
+          <a class="btn-link primary" href="https://spotlightenglish.com/">🔗 فتح</a>
+        </div>
+        <div class="source-card">
+          <h4>BBC Learning English</h4>
+          <p>ممتاز للتدرج من A2 إلى B1 عبر سلاسل منظمة وحلقات قصيرة.</p>
+          <a class="btn-link" href="https://www.bbc.co.uk/learningenglish/english/features/6-minute-english">🔗 فتح</a>
+        </div>
+        <div class="source-card">
+          <h4>ELLLO Library</h4>
+          <p>محادثات حقيقية مصنفة من A1 إلى C1 مع نصوص.</p>
+          <a class="btn-link" href="https://elllo.org/english/index.htm">🔗 فتح</a>
+        </div>
+        <div class="source-card">
+          <h4>بودكاست دليلك</h4>
+          <p>مصدرك السابق للاستماع اليومي وبناء عادة السمع.</p>
+          <a class="btn-link" href="https://dalilk.com/">🔗 فتح</a>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
   <!-- التبويب 2: القراءة -->
- <div id="reading" class="tab-content">
-  <div class="card">
-    <div class="section-head">
-      <h3>📖 القراءة: <span id="readTargetMins">24</span> د</h3>
-      <button class="primary" onclick="markTaskDone('read')">✅ أنهيت القراءة</button>
-    </div>
-    <p style="color:var(--muted); font-size:0.78rem; margin:4px 0 8px;">
-      اقرأ بنسق هادئ ومستمر، وانتقل للمستوى الأعلى كلما زادت ساعاتك.
-    </p>
-    <div class="source-grid">
-      <div class="source-card">
-        <h4>News in Levels</h4>
-        <p>أخبار بـ 3 مستويات: Level 1 لـ A1، وLevel 2 لـ A2–B1.</p>
-        <a class="btn-link primary" href="https://www.newsinlevels.com/" onclick="return openExternal(this.href)">🔗 فتح</a>
+  <div id="reading" class="tab-content">
+    <div class="card">
+      <div class="section-head">
+        <h3>📖 القراءة: <span id="readTargetMins">24</span> د</h3>
+        <button class="primary" onclick="markTaskDone('read')">✅ أنهيت القراءة</button>
       </div>
-      <div class="source-card">
-        <h4>British Council</h4>
-        <p>نصوص رسمية مصنفة حسب الإطار الأوروبي (A1 → C1).</p>
-        <a class="btn-link" href="https://learnenglish.britishcouncil.org/skills/reading" onclick="return openExternal(this.href)">🔗 فتح</a>
-      </div>
-      <div class="source-card">
-        <h4>Lingua.com</h4>
-        <p>قصص ونصوص قصيرة جداً ومناسبة لبداية مستوى A1.</p>
-        <a class="btn-link" href="https://lingua.com/english/reading/" onclick="return openExternal(this.href)">🔗 فتح</a>
-      </div>
-      <div class="source-card">
-        <h4>قراءة الطلاقة – دليلك</h4>
-        <p>مصدرك السابق لقراءة الطلاقة والاسترسال دون ترجمة.</p>
-        <a class="btn-link" href="https://dalilk.com/" onclick="return openExternal(this.href)">🔗 فتح</a>
+      <p style="color:var(--muted); font-size:0.78rem; margin:4px 0 8px;">
+        اقرأ بنسق هادئ ومستمر، وانتقل للمستوى الأعلى كلما زادت ساعاتك.
+      </p>
+      <div class="source-grid">
+        <div class="source-card">
+          <h4>News in Levels</h4>
+          <p>أخبار بـ 3 مستويات: Level 1 لـ A1، وLevel 2 لـ A2–B1.</p>
+          <a class="btn-link primary" href="https://www.newsinlevels.com/">🔗 فتح</a>
+        </div>
+        <div class="source-card">
+          <h4>British Council</h4>
+          <p>نصوص رسمية مصنفة حسب الإطار الأوروبي (A1 → C1).</p>
+          <a class="btn-link" href="https://learnenglish.britishcouncil.org/skills/reading">🔗 فتح</a>
+        </div>
+        <div class="source-card">
+          <h4>Lingua.com</h4>
+          <p>قصص ونصوص قصيرة جداً ومناسبة لبداية مستوى A1.</p>
+          <a class="btn-link" href="https://lingua.com/english/reading/">🔗 فتح</a>
+        </div>
+        <div class="source-card">
+          <h4>قراءة الطلاقة – دليلك</h4>
+          <p>مصدرك السابق لقراءة الطلاقة والاسترسال دون ترجمة.</p>
+          <a class="btn-link" href="https://dalilk.com/">🔗 فتح</a>
+        </div>
       </div>
     </div>
   </div>
-</div>
 
   <!-- التبويب 3: المحادثة -->
   <div id="speaking" class="tab-content">
@@ -470,16 +436,6 @@
   </button>
 </nav>
 
-<!-- نافذة التصفح الداخلية -->
-<div id="browserModal">
-  <div class="browser-bar">
-    <button class="primary" onclick="closeInAppBrowser()">← رجوع للمنصة</button>
-    <span id="browserTitle">عرض المصدر</span>
-    <a id="browserExternalLink" class="btn-link" href="#" target="_blank">↗ متصفح</a>
-  </div>
-  <iframe id="browserFrame" src=""></iframe>
-</div>
-
 <script>
   const firebaseConfig = {
     apiKey: "AIzaSyCV7pnXga_bcE3v7_Cm2uk-fsApIHsb_vc",
@@ -569,26 +525,6 @@
 
   let timerInterval = null;
   let elapsedSeconds = 0;
-
-  function openExternal(url) {
-    const modal = document.getElementById("browserModal");
-    const frame = document.getElementById("browserFrame");
-    const extLink = document.getElementById("browserExternalLink");
-    const titleEl = document.getElementById("browserTitle");
-
-    titleEl.innerText = url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
-    extLink.href = url;
-    frame.src = url;
-    modal.classList.add("open");
-    return false;
-  }
-
-  function closeInAppBrowser() {
-    const modal = document.getElementById("browserModal");
-    const frame = document.getElementById("browserFrame");
-    frame.src = "";
-    modal.classList.remove("open");
-  }
 
   function getLevelInfo(totalHours) {
     for (let lvl of LEVELS) { if (totalHours < lvl.max) return lvl; }
