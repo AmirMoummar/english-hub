@@ -221,6 +221,40 @@
       color: #7cd4be;
       font-weight: 700;
     }
+
+    /* عارض المواقع الداخلي مع زر الرجوع */
+    #browserModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 2000;
+      flex-direction: column;
+    }
+    #browserModal.open { display: flex; }
+    .browser-bar {
+      height: 52px;
+      background: #14181e;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 10px;
+      gap: 8px;
+    }
+    .browser-bar span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #browserFrame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
   </style>
 </head>
 <body>
@@ -417,6 +451,7 @@
   </div>
 </div>
 
+<!-- شريط التنقل السفلي -->
 <nav class="bottom-nav">
   <button class="active" onclick="switchTab('listening', this)">
     <span class="icon">🎧</span><span>الاستماع</span>
@@ -434,6 +469,16 @@
     <span class="icon">📊</span><span>تقدمي</span>
   </button>
 </nav>
+
+<!-- نافذة التصفح الداخلية -->
+<div id="browserModal">
+  <div class="browser-bar">
+    <button class="primary" onclick="closeInAppBrowser()">← رجوع للمنصة</button>
+    <span id="browserTitle">عرض المصدر</span>
+    <a id="browserExternalLink" class="btn-link" href="#" target="_blank">↗ متصفح</a>
+  </div>
+  <iframe id="browserFrame" src=""></iframe>
+</div>
 
 <script>
   const firebaseConfig = {
@@ -526,8 +571,23 @@
   let elapsedSeconds = 0;
 
   function openExternal(url) {
-    window.open(url, '_system');
+    const modal = document.getElementById("browserModal");
+    const frame = document.getElementById("browserFrame");
+    const extLink = document.getElementById("browserExternalLink");
+    const titleEl = document.getElementById("browserTitle");
+
+    titleEl.innerText = url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+    extLink.href = url;
+    frame.src = url;
+    modal.classList.add("open");
     return false;
+  }
+
+  function closeInAppBrowser() {
+    const modal = document.getElementById("browserModal");
+    const frame = document.getElementById("browserFrame");
+    frame.src = "";
+    modal.classList.remove("open");
   }
 
   function getLevelInfo(totalHours) {
