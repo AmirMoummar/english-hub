@@ -261,22 +261,22 @@
         <div class="source-card">
           <h4>Spotlight English</h4>
           <p>الأفضل لمستوى A1–A2. نطق بطيء وواضح، 15 دقيقة مع نص.</p>
-          <a class="btn-link primary" href="https://spotlightenglish.com/" target="_blank">🔗 فتح</a>
+          <a class="btn-link primary" href="https://spotlightenglish.com/" onclick="return openExternal(this.href)">🔗 فتح</a>
         </div>
         <div class="source-card">
           <h4>BBC Learning English</h4>
           <p>ممتاز للتدرج من A2 إلى B1 عبر سلاسل منظمة وحلقات قصيرة.</p>
-          <a class="btn-link" href="https://www.bbc.co.uk/learningenglish/" target="_blank">🔗 فتح</a>
+          <a class="btn-link" href="https://www.bbc.co.uk/learningenglish/" onclick="return openExternal(this.href)">🔗 فتح</a>
         </div>
         <div class="source-card">
           <h4>ELLLO Library</h4>
           <p>محادثات حقيقية مصنفة من A1 إلى C1 مع نصوص.</p>
-          <a class="btn-link" href="https://www.elllo.org/" target="_blank">🔗 فتح</a>
+          <a class="btn-link" href="https://www.elllo.org/" onclick="return openExternal(this.href)">🔗 فتح</a>
         </div>
         <div class="source-card">
           <h4>بودكاست دليلك</h4>
           <p>مصدرك السابق للاستماع اليومي وبناء عادة السمع.</p>
-          <a class="btn-link" href="https://dalilk.com/links/daily-podcast" target="_blank">🔗 فتح</a>
+          <a class="btn-link" href="https://dalilk.com/links/daily-podcast" onclick="return openExternal(this.href)">🔗 فتح</a>
         </div>
       </div>
     </div>
@@ -296,22 +296,22 @@
         <div class="source-card">
           <h4>News in Levels</h4>
           <p>أخبار بـ 3 مستويات: Level 1 لـ A1، وLevel 2 لـ A2–B1.</p>
-          <a class="btn-link primary" href="https://www.newsinlevels.com/" target="_blank">🔗 فتح</a>
+          <a class="btn-link primary" href="https://www.newsinlevels.com/" onclick="return openExternal(this.href)">🔗 فتح</a>
         </div>
         <div class="source-card">
           <h4>British Council</h4>
           <p>نصوص رسمية مصنفة حسب الإطار الأوروبي (A1 → C1).</p>
-          <a class="btn-link" href="https://learnenglish.britishcouncil.org/skills/reading" target="_blank">🔗 فتح</a>
+          <a class="btn-link" href="https://learnenglish.britishcouncil.org/skills/reading" onclick="return openExternal(this.href)">🔗 فتح</a>
         </div>
         <div class="source-card">
           <h4>Lingua.com</h4>
           <p>قصص ونصوص قصيرة جداً ومناسبة لبداية مستوى A1.</p>
-          <a class="btn-link" href="https://lingua.com/english/reading/" target="_blank">🔗 فتح</a>
+          <a class="btn-link" href="https://lingua.com/english/reading/" onclick="return openExternal(this.href)">🔗 فتح</a>
         </div>
         <div class="source-card">
           <h4>قراءة الطلاقة – دليلك</h4>
           <p>مصدرك السابق لقراءة الطلاقة والاسترسال دون ترجمة.</p>
-          <a class="btn-link" href="https://dalilk.com/resources/fluency/read" target="_blank">🔗 فتح</a>
+          <a class="btn-link" href="https://dalilk.com/resources/fluency/read" onclick="return openExternal(this.href)">🔗 فتح</a>
         </div>
       </div>
     </div>
@@ -457,7 +457,6 @@
     { name: "B2", next: "C1", min: 450, max: 700, phase: "المرحلة 2" }
   ];
 
-  // أسئلة المحادثة مع إجابات نموذجية جاهزة للتعلم
   const SPEAK_PROMPTS = [
     {
       q: "What did you listen to or read today? Tell me 2 simple sentences about it.",
@@ -477,7 +476,6 @@
     }
   ];
 
-  // مواضيع الكتابة مع نماذج جاهزة للمقارنة
   const WRITE_PROMPTS = [
     {
       q: "Write 3 to 5 sentences about your morning routine.",
@@ -526,6 +524,11 @@
 
   let timerInterval = null;
   let elapsedSeconds = 0;
+
+  function openExternal(url) {
+    window.open(url, '_system');
+    return false;
+  }
 
   function getLevelInfo(totalHours) {
     for (let lvl of LEVELS) { if (totalHours < lvl.max) return lvl; }
@@ -620,7 +623,6 @@
     document.getElementById("timerBtn").innerText = "▶ بدء";
   }
 
-  /* ====== محرك الفحص والتصحيح الذكي (للكتابة والمحادثة) ====== */
   function autoCorrectText(raw) {
     let corrected = raw.trim();
     const notes = [];
@@ -648,14 +650,12 @@
       }
     });
 
-    // بداية الجمل بحرف كبير
     if (corrected[0] !== corrected[0].toUpperCase()) {
       corrected = corrected.charAt(0).toUpperCase() + corrected.slice(1);
       notes.push("• بداية الفقرة يجب أن تكون بحرف كبير.");
     }
     corrected = corrected.replace(/([.!?]\s+)([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
 
-    // علامة الترقيم النهائية
     if (!/[.!?]$/.test(corrected)) {
       corrected += ".";
       notes.push("• أضفنا نقطة (.) في نهاية الجملة.");
@@ -665,7 +665,6 @@
     return { corrected, notes, words };
   }
 
-  /* ====== المحادثة ====== */
   function nextPrompt() {
     currentSpeakIdx = (currentSpeakIdx + 1) % SPEAK_PROMPTS.length;
     const item = SPEAK_PROMPTS[currentSpeakIdx];
@@ -737,7 +736,6 @@
     alert("تم النسخ! الصقه في المحادثة لأعطيك تصحيحاً وتطويراً مفصلاً.");
   }
 
-  /* ====== الكتابة ====== */
   function nextWritingPrompt() {
     currentWriteIdx = (currentWriteIdx + 1) % WRITE_PROMPTS.length;
     document.getElementById("writingPromptText").innerText = WRITE_PROMPTS[currentWriteIdx].q;
