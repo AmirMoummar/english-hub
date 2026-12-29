@@ -173,6 +173,7 @@
       display: none;
     }
     .feedback-box.warn { border-right-color: var(--warn); }
+    .feedback-box.err { border-right-color: var(--danger); }
     .en-text {
       direction: ltr;
       text-align: left;
@@ -183,6 +184,21 @@
       border: 1px solid var(--border);
       margin-top: 6px;
       font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+    .archive-item {
+      background: #12161b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .archive-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
@@ -227,7 +243,7 @@
 <div class="container">
   <header>
     <div>
-    <h1>◆ منصتي لإتقان الإنجليزية</h1>
+      <h1>◆ منصتي لإتقان الإنجليزية</h1>
       <div class="sub-rule">80% مدخلات | 20% مخرجات</div>
     </div>
     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:3px;">
@@ -339,9 +355,12 @@
       </div>
 
       <div class="btn-group">
-        <button class="primary" style="width:100%;" onclick="startListening()" id="listenBtn">🎤 اضغط وتكلم بالإنجليزية</button>
+        <button class="primary" style="flex:1;" onclick="startListening()" id="listenBtn">🎤 اضغط وتكلم</button>
+        <button style="flex:1;" onclick="focusMicKeyboard()">⌨️ إملاء من الكيبورد</button>
       </div>
-      <textarea id="speechTranscript" placeholder="سيظهر كلامك هنا بالإنجليزية (أو اكتب ما ستقوله للفحص)..."></textarea>
+      <div id="micStatus" class="feedback-box warn" style="font-size:0.78rem;"></div>
+
+      <textarea id="speechTranscript" placeholder="سيظهر كلامك هنا بالإنجليزية (أو اضغط في المربع واستخدم مايكروفون الكيبورد)..."></textarea>
       <div class="btn-group">
         <button onclick="analyzeSpeech()">✅ فحص وتحسين كلامي</button>
         <button onclick="copySpeechForAI()">📋 نسخ للتصحيح العميق</button>
@@ -370,10 +389,19 @@
 
       <textarea id="writingArea" placeholder="Write your paragraph in English here..."></textarea>
       <div class="btn-group">
-        <button class="primary" onclick="checkWriting()">✅ فحص وتصحيح الأخطاء</button>
+        <button class="primary" onclick="checkAndSaveWriting()">✅ فحص وتحسين + حفظ</button>
+        <button onclick="speakText(document.getElementById('writingArea').value)">🔊 استمع لنصي</button>
         <button onclick="copyForAI()">📋 نسخ للتصحيح العميق</button>
       </div>
       <div id="writingFeedback" class="feedback-box"></div>
+    </div>
+
+    <!-- أرشيف الكتابات لمتابعة التطور -->
+    <div class="card">
+      <div class="section-head">
+        <h3>📚 أرشيف كتاباتي (<span id="archiveCount">0</span>)</h3>
+      </div>
+      <div id="writingArchiveList" style="font-size:0.8rem; color:var(--muted);">لا توجد كتابات محفوظة بعد.</div>
     </div>
   </div>
 
@@ -498,7 +526,8 @@
   let state = JSON.parse(localStorage.getItem("englishHubFinal")) || {
     totalMinutes: 0,
     dailyMinutes: 60,
-    logs: []
+    logs: [],
+    writings: []
   };
 
   dbRef.on("value", (snapshot) => {
@@ -507,6 +536,7 @@
     if (cloudData) {
       state = cloudData;
       if (!state.logs) state.logs = [];
+      if (!state.writings) state.writings = [];
       localStorage.setItem("englishHubFinal", JSON.stringify(state));
       renderUI();
     }
@@ -523,7 +553,7 @@
     dbRef.set(state);
   }
 
-  // === المؤقت الذكي (يحفظ وقته حتى عند التنقل لمواقع أخرى أو إغلاق التطبيق) ===
+  // === المؤقت الذكي ===
   let timerInterval = null;
   let timerState = JSON.parse(localStorage.getItem("hubTimerState")) || {
     running: false,
@@ -630,6 +660,7 @@
     document.getElementById("speakTargetMins").innerText = sp.speak;
     document.getElementById("writeTargetMins").innerText = sp.write;
     renderLogs();
+    renderWritingArchive();
   }
 
   function selectDailyTime(mins) { state.dailyMinutes = mins; saveState(); renderUI(); }
@@ -659,9 +690,32 @@
     `).join("");
   }
 
+  function renderWritingArchive() {
+    const listEl = document.getElementById("writingArchiveList");
+    const countEl = document.getElementById("archiveCount");
+    const writings = state.writings || [];
+    countEl.innerText = writings.length;
+    if (!writings.length) {
+      listEl.innerHTML = "لا توجد كتابات محفوظة بعد. اضغط «فحص وتحسين + حفظ» لحفظ أول فقرة لك.";
+      return;
+    }
+    listEl.innerHTML = writings.map((w, idx) => `
+      <div class="archive-item">
+        <div class="archive-meta">
+          <span>📅 ${w.date} | المستوى: <strong>${w.level}</strong></span>
+          <span>${w.words} كلمة</span>
+        </div>
+        <div style="font-size:0.74rem; color:var(--muted);">نصك الأصلي:</div>
+        <div class="en-text" style="font-size:0.84rem;">${w.original}</div>
+        <div style="font-size:0.74rem; color:#7cd4be; margin-top:6px;">النسخة المحسّنة:</div>
+        <div class="en-text" style="font-size:0.84rem; border-color:var(--accent);">${w.improved}</div>
+      </div>
+    `).join("");
+  }
+
   function clearAllData() {
-    if (confirm("هل أنت متأكد من مسح السجل من الجوال واللابتوب والعودة إلى الصفر؟")) {
-      state = { totalMinutes: 0, dailyMinutes: 60, logs: [] };
+    if (confirm("هل أنت متأكد من مسح السجل والأرشيف من الجوال واللابتوب والعودة إلى الصفر؟")) {
+      state = { totalMinutes: 0, dailyMinutes: 60, logs: [], writings: [] };
       saveState(); renderUI();
     }
   }
@@ -674,7 +728,7 @@
 
     const rules = [
       { re: /\bi\b/g, rep: "I", msg: "الضمير (I) يُكتب دائماً بحرف كبير." },
-      { re: /\bim\b|\bi'm\b/gi, rep: "I'm", msg: "تصحيح اختصار (I'm)." },
+      { re: /\bim\b|\bi'm\b/gi, rep: "I'm", msg: "تصحيح اختصار (I'm) بوضع الفاصلة العليا." },
       { re: /\bdont\b/gi, rep: "don't", msg: "أضفنا الفاصلة العليا في (don't)." },
       { re: /\bcant\b/gi, rep: "can't", msg: "أضفنا الفاصلة العليا في (can't)." },
       { re: /\bwont\b/gi, rep: "won't", msg: "أضفنا الفاصلة العليا في (won't)." },
@@ -695,13 +749,13 @@
 
     if (corrected[0] !== corrected[0].toUpperCase()) {
       corrected = corrected.charAt(0).toUpperCase() + corrected.slice(1);
-      notes.push("• بداية الفقرة يجب أن تكون بحرف كبير.");
+      notes.push("• بداية الجملة يجب أن تكون بحرف كبير.");
     }
     corrected = corrected.replace(/([.!?]\s+)([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
 
     if (!/[.!?]$/.test(corrected)) {
       corrected += ".";
-      notes.push("• أضفنا نقطة (.) في نهاية الجملة.");
+      notes.push("• أضفنا نقطة (.) في نهاية الفقرة.");
     }
 
     const words = corrected.split(/\s+/).length;
@@ -728,28 +782,58 @@
       <div class="btn-group"><button onclick="speakText(\`${sample.replace(/'/g, "\\'")}\`)">🔊 استمع للإجابة</button></div>`;
   }
   function speakText(text) {
+    if (!text || !text.trim()) return alert("اكتب نصاً أولاً للاستماع إليه.");
     if ('speechSynthesis' in window) {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US'; u.rate = 0.85;
       speechSynthesis.speak(u);
+    } else {
+      alert("المتصفح الحالي لا يدعم قراءة النص صوتياً.");
     }
   }
+  function focusMicKeyboard() {
+    const area = document.getElementById("speechTranscript");
+    area.focus();
+    const micBox = document.getElementById("micStatus");
+    micBox.style.display = "block";
+    micBox.innerText = "اضغط على أيقونة المايكروفون الموجودة في لوحة مفاتيح الجوال (الكيبورد) وتكلم بالإنجليزية مباشرة، ثم اضغط «فحص وتحسين كلامي».";
+  }
   function startListening() {
+    const micBox = document.getElementById("micStatus");
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return alert("استخدم متصفح Chrome أو Edge لتفعيل المايكروفون.");
-    const rec = new SR();
-    rec.lang = 'en-US';
-    const btn = document.getElementById("listenBtn");
-    btn.innerText = "🔴 جاري الاستماع...";
-    rec.start();
-    rec.onresult = (e) => {
-      const txt = e.results[0][0].transcript;
-      document.getElementById("speechTranscript").value = txt;
-      btn.innerText = "🎤 اضغط وتكلم بالإنجليزية";
-      analyzeSpeech();
-    };
-    rec.onerror = () => { btn.innerText = "🎤 اضغط وتكلم بالإنجليزية"; };
+    if (!SR) {
+      micBox.style.display = "block";
+      micBox.innerHTML = "⚠️ تطبيق الأندرويد الحالي لا يدعم التسجيل المباشر من هذا الزر. اضغط <strong>«⌨️ إملاء من الكيبورد»</strong> واستخدم مايكروفون لوحة مفاتيح الجوال — يعمل 100% داخل التطبيق.";
+      return;
+    }
+    try {
+      const rec = new SR();
+      rec.lang = 'en-US';
+      const btn = document.getElementById("listenBtn");
+      btn.innerText = "🔴 جاري الاستماع...";
+      micBox.style.display = "block";
+      micBox.innerText = "تحدث الآن بالإنجليزية...";
+      rec.start();
+      rec.onresult = (e) => {
+        const txt = e.results[0][0].transcript;
+        document.getElementById("speechTranscript").value = txt;
+        btn.innerText = "🎤 اضغط وتكلم";
+        micBox.style.display = "none";
+        analyzeSpeech();
+      };
+      rec.onerror = (err) => {
+        btn.innerText = "🎤 اضغط وتكلم";
+        micBox.style.display = "block";
+        micBox.innerHTML = `⚠️ تعذر تشغيل المايكروفون (${err.error}). استخدم زر <strong>«⌨️ إملاء من الكيبورد»</strong> كبديل مضمون.`;
+      };
+      rec.onend = () => {
+        btn.innerText = "🎤 اضغط وتكلم";
+      };
+    } catch (e) {
+      micBox.style.display = "block";
+      micBox.innerHTML = "⚠️ تعذر الوصول للمايكروفون. استخدم زر <strong>«⌨️ إملاء من الكيبورد»</strong>.";
+    }
   }
   function analyzeSpeech() {
     const raw = document.getElementById("speechTranscript").value;
@@ -795,7 +879,7 @@
     box.innerHTML = `<strong>نموذج كتابة مقترح لتقارن به:</strong>
       <div class="en-text">${sample}</div>`;
   }
-  function checkWriting() {
+  function checkAndSaveWriting() {
     const raw = document.getElementById("writingArea").value;
     const res = autoCorrectText(raw);
     const box = document.getElementById("writingFeedback");
@@ -805,12 +889,29 @@
       return;
     }
     const notesHtml = res.notes.length
-      ? `<div style="margin-top:6px;"><strong>الأخطاء التي تم رصدها:</strong><br>${res.notes.join("<br>")}</div>`
+      ? `<div style="margin-top:6px;"><strong>الأخطاء التي تم رصدها وأسبابها:</strong><br>${res.notes.join("<br>")}</div>`
       : `<div style="margin-top:6px; color:#7cd4be;">✅ القواعد الشكلية الأساسية ممتازة!</div>`;
 
     box.innerHTML = `<strong>عدد الكلمات:</strong> ${res.words} كلمة.${notesHtml}
-      <div style="margin-top:8px;"><strong>النسخة المصححة:</strong></div>
-      <div class="en-text">${res.corrected}</div>`;
+      <div style="margin-top:8px;"><strong>النص المقترح بعد التحسين:</strong></div>
+      <div class="en-text">${res.corrected}</div>
+      <div class="btn-group">
+        <button onclick="speakText(\`${res.corrected.replace(/'/g, "\\'")}\`)">🔊 استمع للنسخة المحسّنة</button>
+      </div>`;
+
+    // حفظ الفقرة في الأرشيف السحابي لمتابعة التطور
+    const today = new Date().toLocaleDateString("ar-SA", { year: 'numeric', month: '2-digit', day: '2-digit' });
+    const lvl = getLevelInfo((state.totalMinutes || 0) / 60).name;
+    if (!state.writings) state.writings = [];
+    state.writings.unshift({
+      date: today,
+      level: lvl,
+      words: res.words,
+      original: raw.trim(),
+      improved: res.corrected
+    });
+    saveState();
+    renderWritingArchive();
   }
   function copyForAI() {
     const text = document.getElementById("writingArea").value.trim();
@@ -830,11 +931,12 @@
 
   renderUI();
 
- if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => {
-    for (let r of regs) r.unregister();
-  });
-}
+  // إلغاء أي Service Worker قديم لضمان تحديث فوري دائماً
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      for (let r of regs) r.unregister();
+    });
+  }
 </script>
 </body>
 </html>
