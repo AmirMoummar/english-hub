@@ -523,8 +523,75 @@
     dbRef.set(state);
   }
 
+  // === المؤقت الذكي (يحفظ وقته حتى عند التنقل لمواقع أخرى أو إغلاق التطبيق) ===
   let timerInterval = null;
-  let elapsedSeconds = 0;
+  let timerState = JSON.parse(localStorage.getItem("hubTimerState")) || {
+    running: false,
+    startTime: null,
+    accumulated: 0
+  };
+
+  function getElapsedSeconds() {
+    if (timerState.running && timerState.startTime) {
+      return timerState.accumulated + Math.floor((Date.now() - timerState.startTime) / 1000);
+    }
+    return timerState.accumulated;
+  }
+
+  function updateTimerDisplay() {
+    const total = getElapsedSeconds();
+    const m = String(Math.floor(total / 60)).padStart(2, '0');
+    const s = String(total % 60).padStart(2, '0');
+    document.getElementById("timerDisplay").innerText = `${m}:${s}`;
+  }
+
+  function saveTimerState() {
+    localStorage.setItem("hubTimerState", JSON.stringify(timerState));
+  }
+
+  function startTimerLoop() {
+    if (timerInterval) clearInterval(timerInterval);
+    updateTimerDisplay();
+    timerInterval = setInterval(updateTimerDisplay, 1000);
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById("timerBtn");
+    if (timerState.running) {
+      timerState.accumulated = getElapsedSeconds();
+      timerState.running = false;
+      timerState.startTime = null;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.innerText = "▶ استكمال";
+    } else {
+      timerState.running = true;
+      timerState.startTime = Date.now();
+      btn.innerText = "⏸ إيقاف";
+      startTimerLoop();
+    }
+    saveTimerState();
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerState = { running: false, startTime: null, accumulated: 0 };
+    saveTimerState();
+    document.getElementById("timerDisplay").innerText = "00:00";
+    document.getElementById("timerBtn").innerText = "▶ بدء";
+  }
+
+  (function initTimer() {
+    const btn = document.getElementById("timerBtn");
+    updateTimerDisplay();
+    if (timerState.running) {
+      btn.innerText = "⏸ إيقاف";
+      startTimerLoop();
+    } else if (timerState.accumulated > 0) {
+      btn.innerText = "▶ استكمال";
+    }
+  })();
 
   function getLevelInfo(totalHours) {
     for (let lvl of LEVELS) { if (totalHours < lvl.max) return lvl; }
@@ -597,26 +664,6 @@
       state = { totalMinutes: 0, dailyMinutes: 60, logs: [] };
       saveState(); renderUI();
     }
-  }
-
-  function toggleTimer() {
-    const btn = document.getElementById("timerBtn");
-    if (timerInterval) {
-      clearInterval(timerInterval); timerInterval = null; btn.innerText = "▶ استكمال";
-    } else {
-      timerInterval = setInterval(() => {
-        elapsedSeconds++;
-        const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
-        const s = String(elapsedSeconds % 60).padStart(2, '0');
-        document.getElementById("timerDisplay").innerText = `${m}:${s}`;
-      }, 1000);
-      btn.innerText = "⏸ إيقاف";
-    }
-  }
-  function resetTimer() {
-    clearInterval(timerInterval); timerInterval = null; elapsedSeconds = 0;
-    document.getElementById("timerDisplay").innerText = "00:00";
-    document.getElementById("timerBtn").innerText = "▶ بدء";
   }
 
   function autoCorrectText(raw) {
