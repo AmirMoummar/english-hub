@@ -61,10 +61,10 @@
     return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
   }
 
-  const handleErr = e => {
+const handleErr = e => {
     if (e.message === "NO_KEY") return "⚠️ أضف مفتاح Gemini أولاً في تبويب «تقدمي» بالأسفل.";
     console.error(e);
-    return "تعذر الاتصال بالذكاء الاصطناعي. تأكد من صحة المفتاح والإنترنت.";
+    return "❌ السبب: " + e.message;
   };
 
   // ===== 3. المحادثة التفاعلية =====
